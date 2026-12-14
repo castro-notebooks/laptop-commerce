@@ -18,7 +18,13 @@ export type ProductGalleryImage = {
   height: number;
 };
 
+export type MetaListing = {
+  condition: "new" | "used" | "refurbished";
+  availability: "in stock" | "out of stock";
+};
+
 export type Product = {
+  catalogSlug?: string;
   brand: string;
   name: string;
   description: string;
@@ -32,6 +38,7 @@ export type Product = {
   imageAlt: string;
   gallery: ProductGalleryImage[];
   details?: ProductDetails;
+  metaListing?: MetaListing;
 };
 
 const portraitImageDimensions = { width: 453, height: 549 };
@@ -39,7 +46,9 @@ const squareImageDimensions = { width: 547, height: 549 };
 const catalogPngDimensions = { width: 450, height: 544 };
 const ideapadImageDimensions = { width: 456, height: 549 };
 
-export function getProductSlug(product: Pick<Product, "brand" | "name">) {
+export function getProductSlug(product: Pick<Product, "brand" | "name" | "catalogSlug">) {
+  if (product.catalogSlug) return product.catalogSlug;
+
   return `${product.brand}-${product.name}`
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")

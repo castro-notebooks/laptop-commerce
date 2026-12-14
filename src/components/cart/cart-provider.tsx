@@ -128,7 +128,7 @@ function parseCart(raw: string, products: Product[]) {
       const product = products.find(
         (candidate) => getProductSlug(candidate) === line.slug,
       );
-      return product ? [{ product, quantity: line.quantity }] : [];
+      return product && product.metaListing?.availability !== "out of stock" ? [{ product, quantity: line.quantity }] : [];
     });
 
     return { items, error: null };

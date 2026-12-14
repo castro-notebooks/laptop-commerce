@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
-import { getProductSlug, type Product, type ProductCategory, type ProductGalleryImage } from "@/data/products";
-import { changeCatalogVisibility, createCatalogProduct, logoutCatalog } from "@/app/gerenciar/actions";
+import { useRef, useState, type FormEvent } from "react";
+import { getProductSlug, type MetaListing, type Product, type ProductCategory, type ProductGalleryImage } from "@/data/products";
+import { changeCatalogVisibility, saveCatalogProduct, logoutCatalog } from "@/app/gerenciar/actions";
 import { useCatalog } from "@/lib/catalog-context";
 
 const profiles: { value: ProductCategory; label: string }[] = [
@@ -11,6 +11,10 @@ const profiles: { value: ProductCategory; label: string }[] = [
   { value: "trabalho", label: "Trabalho" },
   { value: "gamer", label: "Jogos" },
 ];
+
+function priceInput(price?: string) {
+  return price ? (Number(price.replace(/\D/g, "")) / 100).toFixed(2) : "";
+}
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -30,7 +34,7 @@ async function preparePhoto(file: File): Promise<ProductGalleryImage> {
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Não foi possível preparar a foto.");
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return { src: canvas.toDataURL("image/webp", 0.72), width: canvas.width, height: canvas.height };
+    return { src: canvas.toDataURL("image/jpeg", 0.72), width: canvas.width, height: canvas.height };
   } finally {
     bitmap.close();
   }
@@ -38,10 +42,23 @@ async function preparePhoto(file: File): Promise<ProductGalleryImage> {
 
 export function ManageCatalog({ hiddenProducts }: { hiddenProducts: Product[] }) {
   const { products } = useCatalog();
+  const [editingSlug, setEditingSlug] = useState<string | null>(null);
+  const editing = products.find((product) => getProductSlug(product) === editingSlug);
+  const formPanel = useRef<HTMLElement>(null);
+  const [publishToMeta, setPublishToMeta] = useState(false);
   const [saving, setSaving] = useState(false);
   const [pendingRemoval, setPendingRemoval] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  function selectProduct(product?: Product) {
+    setEditingSlug(product ? getProductSlug(product) : null);
+    setPublishToMeta(Boolean(product?.metaListing));
+    setPendingRemoval(null);
+    setMessage("");
+    setError("");
+    if (product) formPanel.current?.scrollIntoView({ block: "start" });
+  }
 
   async function submitProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,11 +81,11 @@ export function ManageCatalog({ hiddenProducts }: { hiddenProducts: Product[] })
       if (!category.length) throw new Error("Selecione pelo menos um tipo de uso.");
 
       const files = data.getAll("photos").filter((file): file is File => file instanceof File && file.size > 0);
-      if (files.length < 1 || files.length > 6) throw new Error("Selecione de uma a seis fotos.");
-      const gallery = [];
-      for (const file of files) gallery.push(await preparePhoto(file));
+      if ((!editing && !files.length) || files.length > 6) throw new Error("Selecione de uma a seis fotos.");
+      const photos: ProductGalleryImage[] = [];
+      for (const file of files) photos.push(await preparePhoto(file));
 
-      const failure = await createCatalogProduct({
+      const failure = await saveCatalogProduct({
         brand: products.find((item) => item.brand.toLowerCase() === brand.toLowerCase())?.brand ?? brand,
         name,
         description,
@@ -76,22 +93,31 @@ export function ManageCatalog({ hiddenProducts }: { hiddenProducts: Product[] })
         price: currency.format(Number(read("price"))),
         previousPrice: read("previousPrice") ? currency.format(Number(read("previousPrice"))) : "",
         tag: read("tag") || "Notebook",
-        specs: ["processor", "ram", "storage", "screen", "graphics"].map(read).filter(Boolean),
-        gallery,
+        specs: editing
+          ? lines("specifications")
+          : ["processor", "ram", "storage", "screen", "graphics"].map(read).filter(Boolean),
+        gallery: photos.length ? photos : undefined,
+        metaListing: data.has("publishToMeta") ? {
+          condition: read("metaCondition") as MetaListing["condition"],
+          availability: read("metaAvailability") as MetaListing["availability"],
+        } : undefined,
         details: {
           condition: read("condition"),
           battery: read("battery"),
           warranty: read("warranty"),
+          note: read("note"),
           includedItems: lines("included"),
           installedSoftware: lines("software"),
           extraSpecs: lines("extraSpecs"),
         },
-      });
+      }, editing ? getProductSlug(editing) : undefined);
       if (failure) throw new Error(failure);
       form.reset();
-      setMessage(`${name} publicado no catálogo.`);
+      setPublishToMeta(false);
+      setEditingSlug(null);
+      setMessage(editing ? `${name} atualizado no catálogo.` : `${name} publicado no catálogo.`);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível cadastrar o produto.");
+      setError(cause instanceof Error ? cause.message : "Não foi possível salvar o produto.");
     } finally {
       setSaving(false);
     }
@@ -103,6 +129,7 @@ export function ManageCatalog({ hiddenProducts }: { hiddenProducts: Product[] })
     try {
       const failure = await changeCatalogVisibility(slug, restore);
       if (failure) throw new Error(failure);
+      if (editingSlug === slug) selectProduct();
       setPendingRemoval(null);
       setMessage(restore ? "Produto restaurado." : "Produto removido do catálogo.");
     } catch (cause) {
@@ -115,55 +142,93 @@ export function ManageCatalog({ hiddenProducts }: { hiddenProducts: Product[] })
       <div className="product-detail-shell">
         <Link className="product-detail-back" href="/#catalogo">← Voltar ao catálogo</Link>
         <h1>Gerenciar catálogo</h1>
-        <p>Os produtos adicionados e as remoções aparecem para todos os visitantes.</p>
+        <p>Os cadastros, edições e remoções aparecem para todos os visitantes.</p>
         <form className="admin-export" action={logoutCatalog}>
           <button className="button button-dark" type="submit">Sair da conta</button>
         </form>
         <div className="admin-feedback" role="status">{message}</div>
         {error && <p className="admin-error" role="alert">{error}</p>}
         <div className="admin-grid">
-          <section className="product-detail-panel">
-            <h2>Novo notebook</h2>
-            <form className="admin-form" onSubmit={submitProduct}>
+          <section className="product-detail-panel" ref={formPanel}>
+            <h2>{editing ? `Editar ${editing.name}` : "Novo notebook"}</h2>
+            <form key={editingSlug ?? "new"} className="admin-form" onSubmit={submitProduct}>
               <fieldset disabled={saving}>
                 <legend>Dados do produto</legend>
                 <div className="admin-fields">
-                  <label>Marca<input name="brand" required maxLength={40} /></label>
-                  <label>Modelo<input name="name" required maxLength={80} /></label>
-                  <label>Preço em reais<input name="price" type="number" min="0.01" max="999999" step="0.01" required /></label>
-                  <label>Preço anterior (opcional)<input name="previousPrice" type="number" min="0.01" max="999999" step="0.01" /></label>
-                  <label>Destaque (opcional)<input name="tag" placeholder="Ex. Ryzen 5" maxLength={24} /></label>
-                  <label className="admin-wide">Descrição<textarea name="description" required rows={3} maxLength={700} /></label>
+                  <label>Marca<input name="brand" defaultValue={editing?.brand} required maxLength={40} /></label>
+                  <label>Modelo<input name="name" defaultValue={editing?.name} required maxLength={80} /></label>
+                  <label>Preço em reais<input name="price" defaultValue={priceInput(editing?.price)} type="number" min="0.01" max="999999" step="0.01" required /></label>
+                  <label>Preço anterior (opcional)<input name="previousPrice" defaultValue={priceInput(editing?.previousPrice)} type="number" min="0.01" max="999999" step="0.01" /></label>
+                  <label>Destaque (opcional)<input name="tag" defaultValue={editing?.tag} placeholder="Ex. Ryzen 5" maxLength={80} /></label>
+                  <label className="admin-wide">Descrição<textarea name="description" defaultValue={editing?.description} required rows={3} maxLength={700} /></label>
                 </div>
               </fieldset>
               <fieldset className="admin-profiles" disabled={saving}>
                 <legend>Tipo de uso</legend>
                 {profiles.map(({ value, label }) => (
-                  <label key={value}><input name="category" type="checkbox" value={value} /> {label}</label>
+                  <label key={value}><input name="category" type="checkbox" value={value} defaultChecked={editing?.category.includes(value)} /> {label}</label>
                 ))}
               </fieldset>
               <fieldset disabled={saving}>
                 <legend>Especificações</legend>
                 <div className="admin-fields">
-                  <label>Processador<input name="processor" required maxLength={100} /></label>
-                  <label>Memória RAM<input name="ram" required maxLength={100} /></label>
-                  <label>Armazenamento<input name="storage" required maxLength={100} /></label>
-                  <label>Tela<input name="screen" maxLength={100} /></label>
-                  <label>Placa de vídeo<input name="graphics" maxLength={100} /></label>
-                  <label>Condição<input name="condition" maxLength={150} /></label>
-                  <label>Bateria<input name="battery" maxLength={150} /></label>
-                  <label>Garantia<input name="warranty" maxLength={150} /></label>
-                  <label>Itens inclusos<textarea name="included" placeholder="Um por linha" maxLength={350} /></label>
-                  <label>Programas instalados<textarea name="software" placeholder="Um por linha" maxLength={350} /></label>
-                  <label className="admin-wide">Outras especificações<textarea name="extraSpecs" placeholder="Uma por linha" maxLength={600} /></label>
+                  {editing ? (
+                    <label className="admin-wide">Especificações principais (uma por linha)
+                      <textarea name="specifications" defaultValue={editing.specs.join("\n")} rows={5} required maxLength={1200} />
+                    </label>
+                  ) : (
+                    <>
+                      <label>Processador<input name="processor" required maxLength={100} /></label>
+                      <label>Memória RAM<input name="ram" required maxLength={100} /></label>
+                      <label>Armazenamento<input name="storage" required maxLength={100} /></label>
+                      <label>Tela<input name="screen" maxLength={100} /></label>
+                      <label>Placa de vídeo<input name="graphics" maxLength={100} /></label>
+                    </>
+                  )}
+                  <label>Condição<input name="condition" defaultValue={editing?.details?.condition} maxLength={150} /></label>
+                  <label>Bateria<input name="battery" defaultValue={editing?.details?.battery} maxLength={150} /></label>
+                  <label>Garantia<input name="warranty" defaultValue={editing?.details?.warranty} maxLength={150} /></label>
+                  <label>Observação<input name="note" defaultValue={editing?.details?.note} maxLength={350} /></label>
+                  <label>Itens inclusos<textarea name="included" defaultValue={editing?.details?.includedItems?.join("\n")} placeholder="Um por linha" maxLength={350} /></label>
+                  <label>Programas instalados<textarea name="software" defaultValue={editing?.details?.installedSoftware?.join("\n")} placeholder="Um por linha" maxLength={350} /></label>
+                  <label className="admin-wide">Outras especificações<textarea name="extraSpecs" defaultValue={editing?.details?.extraSpecs?.join("\n")} placeholder="Uma por linha" maxLength={600} /></label>
                 </div>
               </fieldset>
-              <label>Fotos (1 a 6, a primeira será a capa)
-                <input name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple required disabled={saving} />
+              <label>{editing ? "Substituir fotos (opcional, até 6 imagens)" : "Fotos (1 a 6, a primeira será a capa)"}
+                <input name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple required={!editing} disabled={saving} />
               </label>
-              <button type="submit" className="button button-dark" disabled={saving}>
-                {saving ? "Salvando…" : "Adicionar produto"}
-              </button>
+              <fieldset disabled={saving}>
+                <legend>Catálogo do WhatsApp</legend>
+                <label className="admin-meta-toggle">
+                  <input name="publishToMeta" type="checkbox" checked={publishToMeta} onChange={(event) => setPublishToMeta(event.target.checked)} />
+                  Incluir produto no feed da Meta
+                </label>
+                {publishToMeta && (
+                  <div className="admin-fields">
+                    <label>Condição
+                      <select name="metaCondition" required defaultValue={editing?.metaListing?.condition ?? ""}>
+                        <option value="" disabled>Selecione</option>
+                        <option value="new">Novo</option>
+                        <option value="used">Usado</option>
+                        <option value="refurbished">Recondicionado</option>
+                      </select>
+                    </label>
+                    <label>Disponibilidade
+                      <select name="metaAvailability" required defaultValue={editing?.metaListing?.availability ?? ""}>
+                        <option value="" disabled>Selecione</option>
+                        <option value="in stock">Disponível</option>
+                        <option value="out of stock">Indisponível</option>
+                      </select>
+                    </label>
+                  </div>
+                )}
+              </fieldset>
+              <div className="admin-form-actions">
+                <button type="submit" className="button button-dark" disabled={saving}>
+                  {saving ? "Salvando…" : editing ? "Salvar alterações" : "Adicionar produto"}
+                </button>
+                {editing && <button type="button" className="button admin-cancel-edit" disabled={saving} onClick={() => selectProduct()}>Cancelar edição</button>}
+              </div>
             </form>
           </section>
 
@@ -181,7 +246,10 @@ export function ManageCatalog({ hiddenProducts }: { hiddenProducts: Product[] })
                         <button type="button" onClick={() => setPendingRemoval(null)}>Cancelar</button>
                       </div>
                     ) : (
-                      <button type="button" onClick={() => setPendingRemoval(slug)} aria-label={`Remover ${product.name}`}>Remover</button>
+                      <div className="admin-actions">
+                        <button type="button" disabled={saving} onClick={() => selectProduct(product)} aria-label={`Editar ${product.name}`}>Editar</button>
+                        <button type="button" disabled={saving} onClick={() => setPendingRemoval(slug)} aria-label={`Remover ${product.name}`}>Remover</button>
+                      </div>
                     )}
                   </li>
                 );

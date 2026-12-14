@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getProductSlug, products, type Product } from "@/data/products";
-import { adminCookie, catalogConfigured, catalogRequest, isCatalogAdmin, supabaseRequest } from "@/lib/catalog-server";
+import { adminCookie, catalogConfigured, catalogRequest, isCatalogAdmin, readCatalog, supabaseRequest } from "@/lib/catalog-server";
 
 export async function loginCatalog(_previous: string, form: FormData) {
   if (!catalogConfigured()) return "O acesso ao painel ainda não foi configurado.";
@@ -57,35 +57,64 @@ function validPrice(value: unknown): value is string {
     Number(value.replace(/\D/g, "")) > 0;
 }
 
-export async function createCatalogProduct(draft: Omit<Product, "image" | "imageAlt" | "imageDimensions">) {
-  if (!await isCatalogAdmin()) return "Sessão expirada. Entre novamente para cadastrar.";
+type ProductDraft = Omit<Product, "catalogSlug" | "image" | "imageAlt" | "imageDimensions" | "gallery"> &
+  Partial<Pick<Product, "gallery">>;
+
+export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string) {
+  if (!await isCatalogAdmin()) return "Sessão expirada. Entre novamente para salvar o produto.";
   if (!draft || !validText(draft.brand, 40, true) || !validText(draft.name, 80, true) ||
-    !validText(draft.description, 700, true) || !validText(draft.tag, 24, true) ||
+    !validText(draft.description, 700, true) || !validText(draft.tag, 80, true) ||
     !validPrice(draft.price) || (draft.previousPrice !== "" && !validPrice(draft.previousPrice)) ||
     !Array.isArray(draft.category) || !draft.category.length || draft.category.length > 3 ||
     !draft.category.every((item) => ["estudo", "trabalho", "gamer"].includes(item)) ||
     !validList(draft.specs, 100, 3)) return "Confira os dados e as especificações do produto.";
 
+  const metaListing = draft.metaListing;
+  if (metaListing !== undefined && (
+    !metaListing ||
+    !["new", "used", "refurbished"].includes(metaListing.condition) ||
+    !["in stock", "out of stock"].includes(metaListing.availability)
+  )) return "Informe a condição e a disponibilidade para o catálogo do WhatsApp.";
+
   const details = draft.details;
   if (!details || !validText(details.condition, 150) || !validText(details.battery, 150) ||
-    !validText(details.warranty, 150) || !validList(details.includedItems, 350) ||
+    !validText(details.warranty, 150) || !validText(details.note, 350) || !validList(details.includedItems, 350) ||
     !validList(details.installedSoftware, 350) || !validList(details.extraSpecs, 600)) {
     return "Confira as informações adicionais do produto.";
   }
 
-  if (!Array.isArray(draft.gallery) || !draft.gallery.length || draft.gallery.length > 6 ||
+  if ((draft.gallery !== undefined || editSlug === undefined) && (!Array.isArray(draft.gallery) || !draft.gallery.length || draft.gallery.length > 6 ||
     !draft.gallery.every((photo) => photo && typeof photo.src === "string" &&
-      /^data:image\/(webp|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo.src) &&
+      /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo.src) &&
       [photo.width, photo.height].every((size) => Number.isInteger(size) && size > 0 && size <= 1000)) ||
-    draft.gallery.reduce((total, photo) => total + photo.src.length, 0) > 450_000) {
+    draft.gallery.reduce((total, photo) => total + photo.src.length, 0) > 450_000)) {
     return "As fotos excederam o limite. Tente usar menos imagens.";
   }
 
-  const slug = getProductSlug(draft);
-  if (!slug || products.some((product) => getProductSlug(product) === slug)) {
-    return "Já existe um produto com esta marca e este modelo.";
+  if (editSlug !== undefined && !validSlug(editSlug)) return "Produto inválido.";
+  const nameSlug = getProductSlug({ brand: draft.brand, name: draft.name });
+  if (!nameSlug) return "Informe uma marca e um modelo válidos.";
+  const slug = editSlug ?? nameSlug;
+
+  let current: Product | undefined;
+  try {
+    const catalog = await readCatalog();
+    current = editSlug === undefined ? undefined : catalog.products.find((item) => getProductSlug(item) === editSlug);
+    if (editSlug !== undefined && !current) return "Produto removido ou indisponível para edição.";
+    if ([...catalog.products, ...catalog.hiddenProducts].some((item) =>
+      getProductSlug(item) !== editSlug &&
+      (getProductSlug(item) === nameSlug || getProductSlug({ brand: item.brand, name: item.name }) === nameSlug),
+    )) return "Já existe um produto com esta marca e este modelo.";
+  } catch {
+    return "Não foi possível consultar o catálogo. Tente novamente.";
   }
-  const [cover] = draft.gallery;
+
+  const cover = draft.gallery?.[0];
+  const gallery = draft.gallery?.map(({ src, width, height }) => ({ src, width, height })) ?? current?.gallery;
+  const image = cover?.src ?? current?.image;
+  const imageDimensions = cover ? { width: cover.width, height: cover.height } : current?.imageDimensions;
+  if (!image || !imageDimensions || !gallery?.length) return "Selecione pelo menos uma foto.";
+
   const product: Product = {
     brand: draft.brand,
     name: draft.name,
@@ -96,29 +125,43 @@ export async function createCatalogProduct(draft: Omit<Product, "image" | "image
     previousPrice: draft.previousPrice,
     specs: draft.specs,
     details: {
-      condition: details.condition, battery: details.battery, warranty: details.warranty,
+      condition: details.condition, battery: details.battery, warranty: details.warranty, note: details.note,
       includedItems: details.includedItems, installedSoftware: details.installedSoftware, extraSpecs: details.extraSpecs,
     },
-    gallery: draft.gallery.map(({ src, width, height }) => ({ src, width, height })),
-    image: cover.src,
+    metaListing: metaListing && { condition: metaListing.condition, availability: metaListing.availability },
+    gallery,
+    image,
     imageAlt: `${draft.brand} ${draft.name}`,
-    imageDimensions: { width: cover.width, height: cover.height },
+    imageDimensions,
   };
 
   try {
-    const response = await catalogRequest("", { method: "POST", body: JSON.stringify({ slug, product }) });
-    if (response.status === 409) return "Já existe um produto com esta marca e este modelo.";
-    if (!response.ok) return "Não foi possível cadastrar o produto.";
+    const response = current?.catalogSlug
+      ? await catalogRequest(`?slug=eq.${slug}&hidden=eq.false`, {
+          method: "PATCH",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify({ product }),
+        })
+      : await catalogRequest("", { method: "POST", body: JSON.stringify({ slug, product }) });
+    if (response.status === 409) return "Já existe um cadastro com esse identificador. Atualize a página e tente novamente.";
+    if (!response.ok) return "Não foi possível salvar o produto.";
+    if (current?.catalogSlug && (await response.json() as unknown[]).length === 0) {
+      return "O produto foi removido. Atualize a página e tente novamente.";
+    }
   } catch {
-    return "Não foi possível cadastrar o produto. Tente novamente.";
+    return "Não foi possível salvar o produto. Tente novamente.";
   }
   revalidatePath("/", "layout");
   return null;
 }
 
+function validSlug(slug: unknown): slug is string {
+  return typeof slug === "string" && /^[a-z0-9-]{1,130}$/.test(slug);
+}
+
 export async function changeCatalogVisibility(slug: string, restore: boolean) {
   if (!await isCatalogAdmin()) return "Sessão expirada. Entre novamente para alterar o catálogo.";
-  if (typeof slug !== "string" || !/^[a-z0-9-]{1,130}$/.test(slug)) return "Produto inválido.";
+  if (!validSlug(slug)) return "Produto inválido.";
   const original = products.some((product) => getProductSlug(product) === slug);
   if (restore && !original) return "Produto original não encontrado.";
 
@@ -126,10 +169,15 @@ export async function changeCatalogVisibility(slug: string, restore: boolean) {
     const response = original && !restore
       ? await catalogRequest("", {
           method: "POST",
-          headers: { Prefer: "resolution=ignore-duplicates" },
-          body: JSON.stringify({ slug, product: null }),
+          headers: { Prefer: "resolution=merge-duplicates" },
+          body: JSON.stringify({ slug, hidden: true }),
         })
-      : await catalogRequest(`?slug=eq.${slug}`, { method: "DELETE" });
+      : restore
+        ? await catalogRequest(`?slug=eq.${slug}&hidden=eq.true`, {
+            method: "PATCH",
+            body: JSON.stringify({ hidden: false }),
+          })
+        : await catalogRequest(`?slug=eq.${slug}`, { method: "DELETE" });
     if (!response.ok) return "Não foi possível atualizar o catálogo.";
   } catch {
     return "Não foi possível atualizar o catálogo. Tente novamente.";

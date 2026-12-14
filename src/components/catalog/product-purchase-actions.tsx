@@ -18,6 +18,9 @@ export function ProductPurchaseActions({
   layout,
 }: ProductPurchaseActionsProps) {
   const { addItem } = useCart();
+  if (product.metaListing?.availability === "out of stock") {
+    return <p className="product-unavailable">Produto indisponível</p>;
+  }
   const message = `Olá! Quero comprar o ${product.brand} ${product.name} (${product.price}). Pode confirmar a disponibilidade?`;
   const whatsappUrl = getWhatsAppMessageUrl(message);
 
