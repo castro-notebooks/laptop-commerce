@@ -19,11 +19,11 @@ export function HeroSection() {
         <div className="hero-laptop">
           <Image
             className="hero-laptop-photo"
-            src="/images/product-gallery/lenovo-ideapad-3-ryzen-5-01.jpg"
-            alt="Lenovo IdeaPad com o logotipo da Castro Notebooks na tela"
-            width={768}
-            height={1025}
-            sizes="(max-width: 640px) 80vw, (max-width: 1024px) 39vw, 360px"
+            src="/images/lenovo-loq-15.jpg"
+            alt="Notebook gamer Lenovo LOQ 15 aberto"
+            width={547}
+            height={549}
+            sizes="(max-width: 640px) 75vw, (max-width: 1024px) 38vw, 340px"
             preload
           />
         </div>

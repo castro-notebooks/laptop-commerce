@@ -113,19 +113,8 @@ h1, h2, h3, p { margin-top: 0; }
   border-radius: 12px clamp(32px, 7vw, 88px) 12px 12px;
   background: radial-gradient(ellipse at 50% 56%, #dce9ce, #f1f5ee 70%);
 }
-.hero-laptop { position: relative; width: min(85%, 360px); aspect-ratio: 768 / 660; }
-.hero-laptop-photo {
-  position: absolute;
-  top: -50.6%;
-  left: -3%;
-  width: 100%;
-  height: auto;
-  clip-path: polygon(
-    20.3% 33.7%, 20.5% 33%, 21.2% 32.8%, 82.4% 32.6%, 83.2% 33.1%,
-    82.8% 61.6%, 83.8% 62.5%, 100% 92.4%, 100% 93.1%, 99.4% 93.6%,
-    7% 94.2%, 6.2% 93.7%, 6.1% 93.2%, 20.1% 63.4%, 21% 61.7%
-  );
-}
+.hero-laptop { position: relative; width: min(80%, 340px); mix-blend-mode: multiply; }
+.hero-laptop-photo { display: block; width: 100%; height: auto; }
 .hero-laptop-shadow {
   position: absolute;
   bottom: 13%;
