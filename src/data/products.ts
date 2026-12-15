@@ -39,6 +39,7 @@ export type Product = {
   gallery: ProductGalleryImage[];
   details?: ProductDetails;
   metaListing?: MetaListing;
+  homepageHighlight?: { until: string; selectedAt: string };
 };
 
 const portraitImageDimensions = { width: 453, height: 549 };

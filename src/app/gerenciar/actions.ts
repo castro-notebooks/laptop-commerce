@@ -57,8 +57,8 @@ function validPrice(value: unknown): value is string {
     Number(value.replace(/\D/g, "")) > 0;
 }
 
-type ProductDraft = Omit<Product, "catalogSlug" | "image" | "imageAlt" | "imageDimensions" | "gallery"> &
-  Partial<Pick<Product, "gallery">>;
+type ProductDraft = Omit<Product, "catalogSlug" | "image" | "imageAlt" | "imageDimensions" | "gallery" | "homepageHighlight"> &
+  Partial<Pick<Product, "gallery">> & { homepageHighlight?: { until: string } };
 
 export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string) {
   if (!await isCatalogAdmin()) return "Sessão expirada. Entre novamente para salvar o produto.";
@@ -75,6 +75,16 @@ export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string)
     !["new", "used", "refurbished"].includes(metaListing.condition) ||
     !["in stock", "out of stock"].includes(metaListing.availability)
   )) return "Informe a condição e a disponibilidade para o catálogo do WhatsApp.";
+
+  const highlight = draft.homepageHighlight;
+  if (highlight !== undefined) {
+    const until = highlight?.until;
+    if (typeof until !== "string" || (until !== "" && (
+      !/^\d{4}-\d{2}-\d{2}$/.test(until) ||
+      !Number.isFinite(Date.parse(until)) ||
+      new Date(until).toISOString().slice(0, 10) !== until
+    ))) return "Informe uma data válida para o destaque.";
+  }
 
   const details = draft.details;
   if (!details || !validText(details.condition, 150) || !validText(details.battery, 150) ||
@@ -129,6 +139,7 @@ export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string)
       includedItems: details.includedItems, installedSoftware: details.installedSoftware, extraSpecs: details.extraSpecs,
     },
     metaListing: metaListing && { condition: metaListing.condition, availability: metaListing.availability },
+    homepageHighlight: highlight && { until: highlight.until, selectedAt: new Date().toISOString() },
     gallery,
     image,
     imageAlt: `${draft.brand} ${draft.name}`,

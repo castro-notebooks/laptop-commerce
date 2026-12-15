@@ -106,6 +106,7 @@ export function ManageCatalog({ hiddenProducts, initialQuery }: { hiddenProducts
           condition: read("metaCondition") as MetaListing["condition"],
           availability: read("metaAvailability") as MetaListing["availability"],
         } : undefined,
+        homepageHighlight: data.has("homepageHighlight") ? { until: read("highlightUntil") } : undefined,
         details: {
           condition: read("condition"),
           battery: read("battery"),
@@ -231,6 +232,19 @@ export function ManageCatalog({ hiddenProducts, initialQuery }: { hiddenProducts
                     </label>
                   </div>
                 )}
+              </fieldset>
+              <fieldset disabled={saving}>
+                <legend>Destaque na capa</legend>
+                <label className="admin-meta-toggle">
+                  <input name="homepageHighlight" type="checkbox" defaultChecked={Boolean(editing?.homepageHighlight)} aria-describedby="highlight-help" />
+                  Destacar este notebook
+                </label>
+                <label>Data final em horário de Brasília
+                  <input type="date" name="highlightUntil" defaultValue={editing?.homepageHighlight?.until} aria-describedby="highlight-help" />
+                </label>
+                <p className="admin-results" id="highlight-help">
+                  Com data, o destaque tem prioridade até o fim do dia escolhido. Sem data, ele aparece quando não houver produto com desconto.
+                </p>
               </fieldset>
               <div className="admin-form-actions">
                 <button type="submit" className="button button-dark" disabled={saving}>
