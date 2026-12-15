@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { getProductSlug, type MetaListing, type Product, type ProductCategory, type ProductGalleryImage } from "@/data/products";
 import { changeCatalogVisibility, saveCatalogProduct, logoutCatalog } from "@/app/gerenciar/actions";
 import { useCatalog } from "@/lib/catalog-context";
+import { matchesCatalogSearch, normalizeSearch, replaceCatalogQuery } from "@/lib/catalog-search";
 
 const profiles: { value: ProductCategory; label: string }[] = [
   { value: "estudo", label: "Estudo" },
@@ -40,8 +41,12 @@ async function preparePhoto(file: File): Promise<ProductGalleryImage> {
   }
 }
 
-export function ManageCatalog({ hiddenProducts }: { hiddenProducts: Product[] }) {
+export function ManageCatalog({ hiddenProducts, initialQuery }: { hiddenProducts: Product[]; initialQuery: string }) {
   const { products } = useCatalog();
+  const [query, setQuery] = useState(initialQuery);
+  const search = normalizeSearch(query.trim());
+  const visibleProducts = products.filter((product) => matchesCatalogSearch(product, search));
+  const visibleHiddenProducts = hiddenProducts.filter((product) => matchesCatalogSearch(product, search));
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const editing = products.find((product) => getProductSlug(product) === editingSlug);
   const formPanel = useRef<HTMLElement>(null);
@@ -141,15 +146,19 @@ export function ManageCatalog({ hiddenProducts }: { hiddenProducts: Product[] })
     <main className="catalog-admin product-detail-page">
       <div className="product-detail-shell">
         <Link className="product-detail-back" href="/#catalogo">← Voltar ao catálogo</Link>
-        <h1>Gerenciar catálogo</h1>
-        <p>Os cadastros, edições e remoções aparecem para todos os visitantes.</p>
-        <form className="admin-export" action={logoutCatalog}>
-          <button className="button button-dark" type="submit">Sair da conta</button>
-        </form>
+        <div className="admin-heading">
+          <div>
+            <h1>Gerenciar catálogo</h1>
+            <p>Os cadastros, edições e remoções aparecem para todos os visitantes.</p>
+          </div>
+          <form action={logoutCatalog}>
+            <button className="button admin-cancel-edit" type="submit">Sair da conta</button>
+          </form>
+        </div>
         <div className="admin-feedback" role="status">{message}</div>
         {error && <p className="admin-error" role="alert">{error}</p>}
         <div className="admin-grid">
-          <section className="product-detail-panel" ref={formPanel}>
+          <section className="product-detail-panel admin-editor" ref={formPanel}>
             <h2>{editing ? `Editar ${editing.name}` : "Novo notebook"}</h2>
             <form key={editingSlug ?? "new"} className="admin-form" onSubmit={submitProduct}>
               <fieldset disabled={saving}>
@@ -232,10 +241,28 @@ export function ManageCatalog({ hiddenProducts }: { hiddenProducts: Product[] })
             </form>
           </section>
 
-          <section className="product-detail-panel">
-            <h2>Produtos do catálogo ({products.length})</h2>
+          <section className="product-detail-panel admin-products">
+            <div className="admin-products-heading">
+              <h2>Produtos do catálogo</h2>
+              <button className="button admin-cancel-edit" type="button" disabled={saving} onClick={() => {
+                selectProduct();
+                formPanel.current?.scrollIntoView({ block: "start" });
+              }}>Novo notebook</button>
+            </div>
+            <label className="admin-search">
+              <span>Buscar produtos</span>
+              <input type="search" value={query} placeholder="Modelo, marca ou especificação" onChange={(event) => {
+                const value = event.target.value;
+                setQuery(value);
+                replaceCatalogQuery(value);
+              }} />
+            </label>
+            <p className="admin-results" role="status">
+              {search ? `${visibleProducts.length} de ${products.length} produtos no catálogo` : `${products.length} produtos no catálogo`}
+            </p>
+            {!visibleProducts.length && <p className="admin-empty">{search ? "Nenhum produto encontrado." : "O catálogo está vazio."}</p>}
             <ul className="admin-list">
-              {products.map((product) => {
+              {visibleProducts.map((product) => {
                 const slug = getProductSlug(product);
                 return (
                   <li key={slug}>
@@ -255,11 +282,11 @@ export function ManageCatalog({ hiddenProducts }: { hiddenProducts: Product[] })
                 );
               })}
             </ul>
-            {hiddenProducts.length > 0 && (
+            {visibleHiddenProducts.length > 0 && (
               <>
                 <h2>Produtos originais ocultos</h2>
                 <ul className="admin-list">
-                  {hiddenProducts.map((product) => (
+                  {visibleHiddenProducts.map((product) => (
                     <li key={getProductSlug(product)}>
                       <span>{product.brand} {product.name}</span>
                       <button type="button" onClick={() => changeVisibility(getProductSlug(product), true)}>Restaurar</button>

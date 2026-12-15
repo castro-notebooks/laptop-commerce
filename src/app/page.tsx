@@ -33,7 +33,7 @@ export default async function Home({ searchParams }: HomePageProps) {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader query={firstValue(query)} />
       <main>
         <HeroSection />
         <UseProfiles />

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ProductCategory } from "@/data/products";
+import { matchesCatalogSearch, normalizeSearch, replaceCatalogQuery } from "@/lib/catalog-search";
 import { useCatalog } from "@/lib/catalog-context";
 import { ProductCard } from "@/components/catalog/product-card";
 import { WHATSAPP_CATALOG_URL } from "@/lib/whatsapp";
@@ -43,13 +44,6 @@ const sortOrders: { id: SortOrder; label: string }[] = [
   { id: "price-desc", label: "Maior preço" },
   { id: "name", label: "Nome A–Z" },
 ];
-
-function normalizeSearch(value: string) {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("pt-BR");
-}
 
 function getPriceValue(price: string) {
   return Number(price.replace(/[^\d,]/g, "").replace(",", "."));
@@ -115,23 +109,7 @@ export function CatalogSection({
         activeFilter === "todos" || product.category.includes(activeFilter);
       const matchesBrand = selectedBrand === "all" || product.brand === selectedBrand;
       const matchesPrice = matchesPriceRange(getPriceValue(product.price), priceRange);
-      const searchableText = normalizeSearch(
-        [
-          product.brand,
-          product.name,
-          product.description,
-          product.tag,
-          product.price,
-          ...product.specs,
-        ].join(" "),
-      );
-
-      return (
-        matchesCategory &&
-        matchesBrand &&
-        matchesPrice &&
-        searchableText.includes(normalizedQuery)
-      );
+      return matchesCategory && matchesBrand && matchesPrice && matchesCatalogSearch(product, normalizedQuery);
     });
 
     if (sortOrder === "recommended") return matchingProducts;
@@ -232,7 +210,11 @@ export function CatalogSection({
               placeholder="Buscar notebook, marca ou especificação..."
               autoComplete="off"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value;
+                setQuery(value);
+                replaceCatalogQuery(value, true);
+              }}
             />
             <kbd>⌘ K</kbd>
           </label>

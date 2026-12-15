@@ -9,6 +9,9 @@ type ProductCardProps = {
 
 export function ProductCard({ product }: ProductCardProps) {
   const productUrl = `/produtos/${getProductSlug(product)}`;
+  const graphicsIndex = product.specs.findIndex((spec) =>
+    /\b(?:GeForce|RTX|GTX|Radeon|Intel Arc)\b/i.test(spec),
+  );
 
   return (
     <article className="product-card">
@@ -24,7 +27,7 @@ export function ProductCard({ product }: ProductCardProps) {
             alt={product.imageAlt}
             width={product.imageDimensions.width}
             height={product.imageDimensions.height}
-            sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw"
+            sizes="(max-width: 900px) 45vw, (max-width: 1400px) 29vw, 400px"
           />
           <span className="product-tag">{product.tag}</span>
         </div>
@@ -33,7 +36,14 @@ export function ProductCard({ product }: ProductCardProps) {
           <h3 className="product-name">{product.name}</h3>
           <p className="product-description">{product.description}</p>
           <div className="spec-list">
-            {product.specs.map((spec) => <span className="spec-chip" key={spec}>{spec}</span>)}
+            {product.specs.map((spec, index) => (
+              <span
+                className={index < 3 || index === graphicsIndex ? "spec-chip spec-chip-featured" : "spec-chip"}
+                key={spec}
+              >
+                {spec}
+              </span>
+            ))}
           </div>
           <span className="product-details-hint">
             Ver detalhes <span aria-hidden="true">→</span>

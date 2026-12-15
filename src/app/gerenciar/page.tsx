@@ -3,10 +3,16 @@ import { CatalogLogin } from "@/components/admin/catalog-login";
 import { ManageCatalog } from "@/components/admin/manage-catalog";
 import { catalogConfigured, isCatalogAdmin, readCatalog } from "@/lib/catalog-server";
 
-export default async function ManageCatalogPage() {
+export default async function ManageCatalogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ query?: string | string[] }>;
+}) {
   if (await isCatalogAdmin()) {
     const { hiddenProducts } = await readCatalog();
-    return <ManageCatalog hiddenProducts={hiddenProducts} />;
+    const { query } = await searchParams;
+    const initialQuery = (Array.isArray(query) ? query[0] : query) ?? "";
+    return <ManageCatalog hiddenProducts={hiddenProducts} initialQuery={initialQuery} />;
   }
 
   return (

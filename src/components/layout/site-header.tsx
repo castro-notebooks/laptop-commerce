@@ -8,7 +8,7 @@ import {
 import { SiteNavigation } from "@/components/layout/site-navigation";
 import { INSTAGRAM_URL, WHATSAPP_DIRECT_URL } from "@/lib/whatsapp";
 
-export function SiteHeader() {
+export function SiteHeader({ query = "" }: { query?: string }) {
   return (
     <header className="site-header">
       <Link className="brand" href="/" aria-label="Castro Notebooks, início">
@@ -21,6 +21,23 @@ export function SiteHeader() {
           priority
         />
       </Link>
+      <form action="/#catalogo" method="get" className="header-search" role="search" aria-label="Busca de notebooks">
+        <input
+          key={query}
+          type="search"
+          name="query"
+          aria-label="Buscar por notebook, marca ou especificação"
+          placeholder="Buscar notebooks..."
+          defaultValue={query}
+          autoComplete="off"
+        />
+        <button type="submit" aria-label="Buscar notebooks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m15.5 15.5 4 4" strokeLinecap="round" />
+          </svg>
+        </button>
+      </form>
       <SiteNavigation />
       <div className="header-actions">
         <a
