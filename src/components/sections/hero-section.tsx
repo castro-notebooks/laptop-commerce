@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export function HeroSection() {
   return (
     <section className="hero">
@@ -12,48 +14,18 @@ export function HeroSection() {
           <a className="button button-dark" href="#catalogo">Explorar notebooks <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <div className="hero-visual">
-        <div className="hero-laptop-stage" aria-hidden="true">
-          <div className="hero-laptop-glow" />
-          <div className="hero-laptop-shadow" />
-          <span className="hero-laptop-orbit" />
-          <div className="hero-laptop">
-            <div className="hero-laptop-screen">
-              <span className="hero-laptop-camera" />
-              <div className="hero-laptop-display">
-                <span className="hero-screen-shine" />
-                <div className="hero-screen-brand">
-                  <span className="hero-screen-mark">
-                    <i /><i /><i /><i />
-                  </span>
-                  <strong>CASTRO</strong>
-                  <small>NOTEBOOKS</small>
-                </div>
-              </div>
-            </div>
-            <div className="hero-laptop-hinge" />
-            <div className="hero-laptop-base">
-              <div className="hero-laptop-keyboard">
-                {Array.from({ length: 4 }, (_, row) => (
-                  <div className="hero-keyboard-row" key={row}>
-                    {Array.from({ length: 12 }, (_, key) => (
-                      <i key={key} />
-                    ))}
-                  </div>
-                ))}
-                <div className="hero-keyboard-row hero-keyboard-row-bottom">
-                  <i className="hero-keyboard-wide" />
-                  <i />
-                  <i />
-                  <i className="hero-keyboard-spacebar" />
-                  <i />
-                  <i />
-                  <i className="hero-keyboard-wide" />
-                </div>
-              </div>
-              <div className="hero-laptop-trackpad" />
-            </div>
-          </div>
+      <div className="hero-laptop-stage">
+        <div className="hero-laptop-shadow" aria-hidden="true" />
+        <div className="hero-laptop">
+          <Image
+            className="hero-laptop-photo"
+            src="/images/product-gallery/lenovo-ideapad-3-ryzen-5-01.jpg"
+            alt="Lenovo IdeaPad com o logotipo da Castro Notebooks na tela"
+            width={768}
+            height={1025}
+            sizes="(max-width: 640px) 80vw, (max-width: 1024px) 39vw, 360px"
+            preload
+          />
         </div>
       </div>
     </section>

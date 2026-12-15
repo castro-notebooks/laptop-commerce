@@ -12,7 +12,7 @@ type CatalogFilter = "todos" | ProductCategory;
 type PriceRange = "all" | "up-to-2000" | "2000-to-4000" | "4000-to-6000" | "over-6000";
 type SortOrder = "recommended" | "price-asc" | "price-desc" | "name";
 
-const productsPerPage = 6;
+const productsPerPage = 8;
 
 type CatalogSectionProps = {
   initialPage: number;
@@ -273,7 +273,11 @@ export function CatalogSection({
       {filteredProducts.length > 0 ? (
         <div className={`product-grid${filteredProducts.length === 1 ? " product-grid-single" : ""}`} aria-live="polite">
           {visibleProducts.map((product) => (
-            <ProductCard key={`${product.brand}-${product.name}`} product={product} />
+            <ProductCard
+              key={`${product.brand}-${product.name}`}
+              product={product}
+              sizes="(max-width: 900px) 45vw, (max-width: 1240px) 22vw, 272px"
+            />
           ))}
         </div>
       ) : (

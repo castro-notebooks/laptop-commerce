@@ -5,9 +5,10 @@ import { ProductPurchaseActions } from "@/components/catalog/product-purchase-ac
 
 type ProductCardProps = {
   product: Product;
+  sizes?: string;
 };
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, sizes = "(max-width: 900px) 45vw, (max-width: 1570px) 31vw, 470px" }: ProductCardProps) {
   const productUrl = `/produtos/${getProductSlug(product)}`;
   const graphicsIndex = product.specs.findIndex((spec) =>
     /\b(?:GeForce|RTX|GTX|Radeon|Intel Arc)\b/i.test(spec),
@@ -27,7 +28,7 @@ export function ProductCard({ product }: ProductCardProps) {
             alt={product.imageAlt}
             width={product.imageDimensions.width}
             height={product.imageDimensions.height}
-            sizes="(max-width: 900px) 45vw, (max-width: 1400px) 29vw, 400px"
+            sizes={sizes}
           />
           <span className="product-tag">{product.tag}</span>
         </div>
