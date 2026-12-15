@@ -526,7 +526,7 @@ h1, h2, h3, p { margin-top: 0; }
   z-index: -1;
   inset: 0;
   content: "";
-  background: linear-gradient(0deg, #08110dfc, #0b1510d9 32%, transparent 78%);
+  background: linear-gradient(0deg, #08110df2, #0b1510b3 24%, transparent 68%);
 }
 .profile-card strong { font-weight: 800; text-shadow: 0 1px 4px #0009; }
 .profile-card:hover strong { text-decoration: underline; text-underline-offset: 4px; }

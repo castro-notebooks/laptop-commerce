@@ -17,7 +17,7 @@ export async function HeroSection() {
   const { products } = await readCatalog();
   const featured = selectHomepageProduct(products);
   const isDeal = featured ? discountRate(featured) > 0 : false;
-  const angledPhoto = featured?.gallery.find(({ src }) => angledHomepagePhotos.has(src));
+  const angledPhoto = isDeal ? featured?.gallery.find(({ src }) => angledHomepagePhotos.has(src)) : undefined;
   const photoSrc = angledPhoto?.src ?? featured?.image ?? "/images/lenovo-loq-15.jpg";
   const photoDimensions = angledPhoto ?? featured?.imageDimensions ?? { width: 547, height: 549 };
 
