@@ -678,6 +678,14 @@ h1, h2, h3, p { margin-top: 0; }
   .admin-fields { grid-template-columns: 1fr; }
 }
 .admin-login { max-width: 430px; }
+.admin-password-field { display: grid; gap: 4px; }
+.admin-password-control { position: relative; }
+.admin-password-control input:not([type="checkbox"]) { min-height: 44px; padding-inline-end: 48px; }
+.admin-password-control input::-ms-reveal { display: none; }
+.admin-password-toggle { position: absolute; inset: 0 0 0 auto; width: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #4f5f53; cursor: pointer; }
+.admin-password-toggle svg { width: 19px; height: 19px; }
+.admin-password-toggle:hover { background: var(--brand-green-soft); }
+.admin-password-toggle:focus-visible { outline: 2px solid var(--brand-green-dark); outline-offset: -3px; }
 
 .catalog-pagination { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 24px; }
 .catalog-pagination a, .catalog-pagination span {
