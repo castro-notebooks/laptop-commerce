@@ -1,53 +1,81 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { CloseIcon, MenuIcon } from "@/components/icons/site-icons";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CloseIcon, InstagramIcon, MenuIcon, WhatsAppIcon } from "@/components/icons/site-icons";
+import { INSTAGRAM_URL, WHATSAPP_DIRECT_URL } from "@/lib/whatsapp";
 
-export function SiteNavigation() {
+const links = [
+  { href: "/#catalogo", label: "Notebooks" },
+  { href: "/#sobre", label: "Sobre a loja" },
+  { href: "/#fale-conosco", label: "Fale conosco" },
+];
+
+export function SiteNavigation({ search }: { search: ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const toggleButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-        toggleButtonRef.current?.focus();
-      }
+    const desktop = window.matchMedia("(min-width: 641px)");
+    function closeOnDesktop(event: MediaQueryListEvent) {
+      if (event.matches) dialog.current?.close();
     }
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
 
   function closeMenu() {
-    setIsOpen(false);
+    dialog.current?.close();
   }
 
   return (
     <>
+      <nav className="main-nav" aria-label="Navegação principal">
+        {links.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
+      </nav>
       <button
-        ref={toggleButtonRef}
         className="mobile-menu-toggle"
         type="button"
-        aria-label={isOpen ? "Fechar menu de navegação" : "Abrir menu de navegação"}
+        aria-label="Abrir menu de navegação"
+        aria-haspopup="dialog"
         aria-expanded={isOpen}
-        aria-controls="primary-navigation"
-        onClick={() => setIsOpen((open) => !open)}
+        aria-controls="mobile-navigation"
+        onClick={() => {
+          dialog.current?.showModal();
+          setIsOpen(true);
+        }}
       >
-        {isOpen ? <CloseIcon /> : <MenuIcon />}
+        <MenuIcon />
       </button>
-      <nav
-        className={`main-nav${isOpen ? " is-open" : ""}`}
-        id="primary-navigation"
-        aria-label="Navegação principal"
+      <dialog
+        ref={dialog}
+        className="mobile-nav-panel"
+        id="mobile-navigation"
+        aria-labelledby="mobile-navigation-title"
+        onClose={() => setIsOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeMenu();
+        }}
       >
-        <Link href="/#catalogo" onClick={closeMenu}>Notebooks</Link>
-        <Link href="/#sobre" onClick={closeMenu}>Sobre a loja</Link>
-        <Link href="/#fale-conosco" onClick={closeMenu}>Fale conosco</Link>
-      </nav>
+        <div className="mobile-nav-content">
+          <div className="mobile-nav-heading">
+            <h2 id="mobile-navigation-title">Castro Notebooks</h2>
+            <button type="button" aria-label="Fechar menu" onClick={closeMenu}><CloseIcon /></button>
+          </div>
+          {search}
+          <nav className="mobile-nav-links" aria-label="Navegação principal">
+            {links.map(({ href, label }) => (
+              <Link key={href} href={href} onClick={closeMenu}>
+                {label} <span aria-hidden="true">→</span>
+              </Link>
+            ))}
+          </nav>
+          <div className="mobile-nav-social">
+            <a href={WHATSAPP_DIRECT_URL} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> WhatsApp</a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"><InstagramIcon /> Instagram</a>
+          </div>
+        </div>
+      </dialog>
     </>
   );
 }
