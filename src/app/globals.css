@@ -571,7 +571,7 @@ h1, h2, h3, p { margin-top: 0; }
 .brand-carousel button { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); font-size: 24px; cursor: pointer; }
 .brand-track { display: flex; gap: 10px; margin: 0; padding: 6px 6px 12px; overflow-x: auto; list-style: none; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: #a8b7a7 transparent; }
 .brand-track li { flex: 0 0 max(116px, calc((100% - 40px) / 5)); scroll-snap-align: start; }
-.brand-track a { display: grid; place-items: center; min-height: 76px; border: 1px solid transparent; border-radius: 8px; color: var(--muted); font: 800 clamp(16px, 2vw, 24px) var(--font-display); transition: background-color 150ms, border-color 150ms; }
+.brand-item { display: grid; place-items: center; min-height: 76px; border: 1px solid transparent; border-radius: 8px; color: var(--muted); font: 800 clamp(16px, 2vw, 24px) var(--font-display); transition: background-color 150ms, border-color 150ms; }
 .brand-track a:hover { background: var(--surface); border-color: var(--line); }
 .cart-item-image { display: block; width: 54px; height: 62px; object-fit: cover; border-radius: 6px; }
 .cart-confirmation { margin: 14px 0 0; padding: 10px 12px; border-radius: 6px; background: var(--brand-green-soft); color: var(--strong-copy); font-size: 13px; }
@@ -643,7 +643,7 @@ h1, h2, h3, p { margin-top: 0; }
 }
 .profile-card strong { font-weight: 800; text-shadow: 0 1px 4px #0009; }
 .profile-card:hover strong { text-decoration: underline; text-underline-offset: 4px; }
-.brand-track a { gap: 4px; padding: 9px; }
+.brand-item { gap: 4px; padding: 9px; }
 .brand-track img { width: 66px; height: 37px; object-fit: contain; opacity: .78; }
 .brand-track span { font-size: 12px; font-weight: 650; }
 .shopping-guide { padding-block: 48px; }

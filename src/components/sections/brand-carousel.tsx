@@ -10,7 +10,8 @@ const brandsWithLogo = new Set(["Acer", "Alienware", "Apple", "ASUS", "Dell", "L
 
 export function BrandCarousel() {
   const { products } = useCatalog();
-  const brands = [...new Set(products.map(({ brand }) => brand))].sort();
+  const availableBrands = new Set(products.map(({ brand }) => brand));
+  const brands = [...new Set([...brandsWithLogo, ...availableBrands])].sort();
   const trackRef = useRef<HTMLUListElement>(null);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -71,14 +72,24 @@ export function BrandCarousel() {
       <div className="brand-carousel">
         <button type="button" aria-label="Marcas anteriores" onClick={() => scrollBrands(-1)}>‹</button>
         <ul className="brand-track" ref={trackRef}>
-          {brands.map((brand) => (
-            <li key={brand}>
-              <Link href={`/?brand=${encodeURIComponent(brand)}#catalogo`}>
+          {brands.map((brand) => {
+            const content = (
+              <>
                 {brandsWithLogo.has(brand) && <Image src={`/images/brands/${brand.toLowerCase()}.svg`} alt="" width={88} height={44} unoptimized />}
                 <span>{brand}</span>
-              </Link>
-            </li>
-          ))}
+              </>
+            );
+
+            return (
+              <li key={brand}>
+                {availableBrands.has(brand) ? (
+                  <Link className="brand-item" href={`/?brand=${encodeURIComponent(brand)}#catalogo`}>{content}</Link>
+                ) : (
+                  <div className="brand-item">{content}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
         <button type="button" aria-label="Próximas marcas" onClick={() => scrollBrands(1)}>›</button>
       </div>
