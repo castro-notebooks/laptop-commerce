@@ -1,10 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getProductSlug, products, type Product } from "@/data/products";
-import { adminCookie, catalogConfigured, catalogRequest, isCatalogAdmin, readCatalog, supabaseRequest } from "@/lib/catalog-server";
+import { adminCookie, catalogConfigured, catalogRequest, isCatalogAdmin, publicCatalogTag, readCatalog, supabaseRequest } from "@/lib/catalog-server";
 
 export async function loginCatalog(_previous: string, form: FormData) {
   if (!catalogConfigured()) return "O acesso ao painel ainda não foi configurado.";
@@ -162,6 +162,7 @@ export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string)
   } catch {
     return "Não foi possível salvar o produto. Tente novamente.";
   }
+  updateTag(publicCatalogTag);
   revalidatePath("/", "layout");
   return null;
 }
@@ -203,6 +204,7 @@ export async function changeCatalogVisibility(slug: string, restore: boolean, pe
   } catch {
     return "Não foi possível atualizar o catálogo. Tente novamente.";
   }
+  updateTag(publicCatalogTag);
   revalidatePath("/", "layout");
   return null;
 }

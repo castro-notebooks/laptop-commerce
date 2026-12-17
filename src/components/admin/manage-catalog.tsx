@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { getProductSlug, type MetaListing, type Product, type ProductCategory, type ProductGalleryImage } from "@/data/products";
 import { changeCatalogVisibility, saveCatalogProduct, logoutCatalog } from "@/app/gerenciar/actions";
-import { useCatalog } from "@/lib/catalog-context";
 import { matchesCatalogSearch, normalizeSearch, replaceCatalogQuery } from "@/lib/catalog-search";
 
 const profiles: { value: ProductCategory; label: string }[] = [
@@ -41,8 +40,7 @@ async function preparePhoto(file: File): Promise<ProductGalleryImage> {
   }
 }
 
-export function ManageCatalog({ hiddenProducts, initialQuery }: { hiddenProducts: Product[]; initialQuery: string }) {
-  const { products } = useCatalog();
+export function ManageCatalog({ products, hiddenProducts, initialQuery }: { products: Product[]; hiddenProducts: Product[]; initialQuery: string }) {
   const [query, setQuery] = useState(initialQuery);
   const search = normalizeSearch(query.trim());
   const visibleProducts = products.filter((product) => matchesCatalogSearch(product, search));

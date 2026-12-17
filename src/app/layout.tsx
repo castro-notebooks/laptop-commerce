@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Script from "next/script";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { CatalogProvider } from "@/lib/catalog-context";
-import { readCatalog } from "@/lib/catalog-server";
+import { readPublicCatalog } from "@/lib/catalog-server";
 import "./globals.css";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Castro Notebooks — tecnologia para sua rotina",
@@ -19,7 +18,8 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { products } = await readCatalog();
+  await connection();
+  const { products } = await readPublicCatalog();
 
   return (
     <html lang="pt-BR" data-scroll-behavior="smooth" suppressHydrationWarning>

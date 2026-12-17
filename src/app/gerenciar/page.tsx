@@ -9,10 +9,10 @@ export default async function ManageCatalogPage({
   searchParams: Promise<{ query?: string | string[] }>;
 }) {
   if (await isCatalogAdmin()) {
-    const { hiddenProducts } = await readCatalog();
+    const { products, hiddenProducts } = await readCatalog();
     const { query } = await searchParams;
     const initialQuery = (Array.isArray(query) ? query[0] : query) ?? "";
-    return <ManageCatalog hiddenProducts={hiddenProducts} initialQuery={initialQuery} />;
+    return <ManageCatalog products={products} hiddenProducts={hiddenProducts} initialQuery={initialQuery} />;
   }
 
   return (

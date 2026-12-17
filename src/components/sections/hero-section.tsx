@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getProductSlug } from "@/data/products";
 import { discountRate, selectHomepageProduct } from "@/lib/catalog-highlight";
-import { readCatalog } from "@/lib/catalog-server";
+import { readPublicCatalog } from "@/lib/catalog-server";
 
 const angledHomepagePhotos = new Set([
   "/images/product-gallery/acer-aspire-3-02.jpg",
@@ -14,7 +14,7 @@ const angledHomepagePhotos = new Set([
 ]);
 
 export async function HeroSection() {
-  const { products } = await readCatalog();
+  const { products } = await readPublicCatalog();
   const featured = selectHomepageProduct(products);
   const isDeal = featured ? discountRate(featured) > 0 : false;
   const angledPhoto = isDeal ? featured?.gallery.find(({ src }) => angledHomepagePhotos.has(src)) : undefined;

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { getProductSlug, products, type Product } from "@/data/products";
@@ -69,3 +70,18 @@ export const readCatalog = cache(async () => {
   }
   return { products: [...catalog.values()], hiddenProducts };
 });
+
+export const publicCatalogTag = "public-catalog";
+
+const getCachedPublicCatalog = unstable_cache(
+  async () => {
+    const { products } = await readCatalog();
+    return { products };
+  },
+  [publicCatalogTag],
+  { tags: [publicCatalogTag], revalidate: 60 },
+);
+
+export const readPublicCatalog = cache(async () =>
+  catalogConfigured() ? getCachedPublicCatalog() : { products },
+);

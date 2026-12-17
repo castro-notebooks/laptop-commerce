@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getProductSlug } from "@/data/products";
-import { readCatalog } from "@/lib/catalog-server";
+import { readPublicCatalog } from "@/lib/catalog-server";
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
@@ -11,7 +11,7 @@ type ProductPageProps = {
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const { products } = await readCatalog();
+  const { products } = await readPublicCatalog();
   const product = products.find((item) => getProductSlug(item) === slug);
 
   if (!product) {
