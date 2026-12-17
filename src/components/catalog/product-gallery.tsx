@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import type { ProductGalleryImage } from "@/data/products";
 
 type ProductGalleryProps = {
@@ -56,7 +56,7 @@ export function ProductGallery({ brand, name, tag, images }: ProductGalleryProps
     <div className="product-detail-gallery">
       <div
         className="product-detail-image-wrap"
-        style={{ aspectRatio, width: `min(100%, ${520 * aspectRatio}px, ${65 * aspectRatio}svh)` }}
+        style={{ "--gallery-aspect-ratio": aspectRatio } as CSSProperties}
       >
         <button
           className="product-detail-image-button"
