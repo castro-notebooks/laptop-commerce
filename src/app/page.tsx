@@ -4,6 +4,7 @@ import { BrandCarousel } from "@/components/sections/brand-carousel";
 import { CatalogSection } from "@/components/catalog/catalog-section";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { HomeSectionNavigation } from "@/components/layout/home-section-navigation";
 import { BenefitsSection } from "@/components/sections/benefits-section";
 import { ContactSection } from "@/components/sections/contact-section";
 import { HeroSection } from "@/components/sections/hero-section";
@@ -20,7 +21,8 @@ type HomePageProps = {
 };
 
 export default async function Home({ searchParams }: HomePageProps) {
-  const { brand, category, pagina, price, query, sort } = await searchParams;
+  const params = await searchParams;
+  const { brand, category, pagina, price, query, sort } = params;
   const firstValue = (value?: string | string[]) =>
     Array.isArray(value) ? value[0] : value;
   const requestedPage = Number(firstValue(pagina));
@@ -33,6 +35,7 @@ export default async function Home({ searchParams }: HomePageProps) {
 
   return (
     <>
+      <HomeSectionNavigation queryKey={JSON.stringify(params)} />
       <SiteHeader query={firstValue(query)} />
       <main>
         <HeroSection />
