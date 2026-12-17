@@ -170,26 +170,36 @@ function validSlug(slug: unknown): slug is string {
   return typeof slug === "string" && /^[a-z0-9-]{1,130}$/.test(slug);
 }
 
-export async function changeCatalogVisibility(slug: string, restore: boolean) {
+export async function changeCatalogVisibility(slug: string, restore: boolean, permanently = false) {
   if (!await isCatalogAdmin()) return "Sessão expirada. Entre novamente para alterar o catálogo.";
   if (!validSlug(slug)) return "Produto inválido.";
   const original = products.some((product) => getProductSlug(product) === slug);
   if (restore && !original) return "Produto original não encontrado.";
+  if (permanently && (!original || restore)) return "Produto inválido para remoção definitiva.";
 
   try {
-    const response = original && !restore
+    const response = permanently
+      ? await catalogRequest(`?slug=eq.${slug}&hidden=eq.true`, {
+          method: "PATCH",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify({ product: { removed: true } }),
+        })
+      : original && !restore
       ? await catalogRequest("", {
           method: "POST",
           headers: { Prefer: "resolution=merge-duplicates" },
           body: JSON.stringify({ slug, hidden: true }),
         })
       : restore
-        ? await catalogRequest(`?slug=eq.${slug}&hidden=eq.true`, {
+        ? await catalogRequest(`?slug=eq.${slug}&hidden=eq.true&product->>removed=is.null`, {
             method: "PATCH",
             body: JSON.stringify({ hidden: false }),
           })
         : await catalogRequest(`?slug=eq.${slug}`, { method: "DELETE" });
     if (!response.ok) return "Não foi possível atualizar o catálogo.";
+    if (permanently && (await response.json() as unknown[]).length === 0) {
+      return "O produto precisa estar oculto para ser removido de vez.";
+    }
   } catch {
     return "Não foi possível atualizar o catálogo. Tente novamente.";
   }

@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { getProductSlug, products, type Product } from "@/data/products";
 
 export const adminCookie = "castro-catalog-session";
-type CatalogRow = { slug: string; product: Product | null; hidden: boolean };
+type CatalogRow = { slug: string; product: Product | { removed: true } | null; hidden: boolean };
 
 export function catalogConfigured() {
   return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVER_KEY &&
@@ -52,6 +52,10 @@ export const readCatalog = cache(async () => {
     if (!response.ok) throw new Error("Não foi possível carregar o catálogo publicado.");
     const rows = await response.json() as CatalogRow[];
     for (const { slug, product, hidden } of rows) {
+      if (product && "removed" in product) {
+        catalog.delete(slug);
+        continue;
+      }
       const entry = product ?? catalog.get(slug);
       if (!entry) continue;
       if (hidden) {

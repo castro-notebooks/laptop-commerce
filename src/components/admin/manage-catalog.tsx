@@ -129,11 +129,11 @@ export function ManageCatalog({ hiddenProducts, initialQuery }: { hiddenProducts
     }
   }
 
-  async function changeVisibility(slug: string, restore: boolean) {
+  async function changeVisibility(slug: string, restore: boolean, permanently = false) {
     setMessage("");
     setError("");
     try {
-      const failure = await changeCatalogVisibility(slug, restore);
+      const failure = await changeCatalogVisibility(slug, restore, permanently);
       if (failure) throw new Error(failure);
       if (editingSlug === slug) selectProduct();
       setPendingRemoval(null);
@@ -300,12 +300,25 @@ export function ManageCatalog({ hiddenProducts, initialQuery }: { hiddenProducts
               <>
                 <h2>Produtos originais ocultos</h2>
                 <ul className="admin-list">
-                  {visibleHiddenProducts.map((product) => (
-                    <li key={getProductSlug(product)}>
-                      <span>{product.brand} {product.name}</span>
-                      <button type="button" onClick={() => changeVisibility(getProductSlug(product), true)}>Restaurar</button>
-                    </li>
-                  ))}
+                  {visibleHiddenProducts.map((product) => {
+                    const slug = getProductSlug(product);
+                    return (
+                      <li key={slug}>
+                        <span>{product.brand} {product.name}</span>
+                        {pendingRemoval === slug ? (
+                          <div className="admin-actions">
+                            <button type="button" onClick={() => changeVisibility(slug, false, true)}>Confirmar remoção definitiva</button>
+                            <button type="button" onClick={() => setPendingRemoval(null)}>Cancelar</button>
+                          </div>
+                        ) : (
+                          <div className="admin-actions">
+                            <button type="button" onClick={() => changeVisibility(slug, true)}>Restaurar</button>
+                            <button type="button" onClick={() => setPendingRemoval(slug)}>Remover de vez</button>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </>
             )}
