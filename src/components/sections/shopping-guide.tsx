@@ -1,19 +1,23 @@
 const questions = [
   {
     title: "Qual é a garantia do notebook?",
-    answer: "Quando informada, a garantia aparece na seção “Sobre este notebook”. Confirme com a loja o prazo e a cobertura do modelo escolhido.",
+    answer: "Todos os nossos notebooks passam por testes e revisão antes da venda. Oferecemos 90 dias de garantia contra defeitos do equipamento, exceto em casos de mau uso, quedas, impactos ou contato com líquidos.",
   },
   {
     title: "Posso parcelar a compra?",
-    answer: "Você pode parcelar em até 12 vezes no cartão. Consulte as taxas e confirme com a loja o valor para pagamento via Pix ou dinheiro.",
+    answer: "Sim! Parcelamos em até 12x no cartão de crédito, com acréscimo das taxas. Também aceitamos PIX e dinheiro.",
   },
   {
-    title: "Onde posso retirar o notebook?",
-    answer: "A loja fica no Edifício Via Import Center, 1º andar, sala 208, ao lado da Feira dos Importados. Combine a retirada e consulte as opções de entrega pelo WhatsApp.",
+    title: "Onde posso retirar meu notebook?",
+    answer: "Em nossa loja física, no Edifício Via Import Center, Loja 208, ao lado da Feira dos Importados – Brasília/DF.",
   },
   {
-    title: "O notebook já vem formatado? Posso pedir um upgrade?",
-    answer: "Os programas informados aparecem na ficha de cada modelo. Consulte a loja sobre formatação e sobre a compatibilidade de upgrades de memória ou armazenamento.",
+    title: "Vocês realizam entregas?",
+    answer: "Sim! Realizamos entregas em todo o Distrito Federal. Consulte as condições com um de nossos consultores.",
+  },
+  {
+    title: "O notebook já vem formatado?",
+    answer: "Sim! Todos os equipamentos são entregues com Windows 11, pacote Office e drivers instalados e atualizados, prontos para uso.",
   },
 ];
 
