@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ProductCategory } from "@/data/products";
 import { matchesCatalogSearch, normalizeSearch, replaceCatalogQuery } from "@/lib/catalog-search";
@@ -80,6 +81,7 @@ export function CatalogSection({
   initialQuery,
   initialSortOrder,
 }: CatalogSectionProps) {
+  const router = useRouter();
   const { products } = useCatalog();
   const brands = useMemo(
     () => [...new Set(products.map((product) => product.brand))].sort((a, b) => a.localeCompare(b, "pt-BR")),
@@ -188,17 +190,25 @@ export function CatalogSection({
         <input type="hidden" name="category" value={activeFilter} />
         <div className="catalog-tools-primary">
           <nav className="filter-list" aria-label="Filtrar notebooks por categoria">
-            {filters.map((filter) => (
-              <Link
-                className={`filter-button${activeFilter === filter.id ? " is-active" : ""}`}
-                href={filter.id === "todos" ? "/#catalogo" : `/?category=${filter.id}#catalogo`}
-                key={filter.id}
-                aria-current={activeFilter === filter.id ? "page" : undefined}
-              >
-                {filter.label}
-                {filter.id === "todos" && <span>{String(products.length).padStart(2, "0")}</span>}
-              </Link>
-            ))}
+            {filters.map((filter) => {
+              const categoryHref = filter.id === "todos" ? "/" : `/?category=${filter.id}`;
+
+              return (
+                <Link
+                  className={`filter-button${activeFilter === filter.id ? " is-active" : ""}`}
+                  href={`${categoryHref}#catalogo`}
+                  key={filter.id}
+                  aria-current={activeFilter === filter.id ? "page" : undefined}
+                  onNavigate={(event) => {
+                    event.preventDefault();
+                    router.push(categoryHref, { scroll: false });
+                  }}
+                >
+                  {filter.label}
+                  {filter.id === "todos" && <span>{String(products.length).padStart(2, "0")}</span>}
+                </Link>
+              );
+            })}
           </nav>
           <label className="search-box">
             <span className="search-icon" aria-hidden="true">⌕</span>
@@ -271,7 +281,7 @@ export function CatalogSection({
       </form>
 
       {filteredProducts.length > 0 ? (
-        <div id="resultados-catalogo" tabIndex={-1} className={`product-grid${filteredProducts.length === 1 ? " product-grid-single" : ""}`} aria-live="polite">
+        <div id="resultados-catalogo" tabIndex={-1} className={`product-grid catalog-results-enter${filteredProducts.length === 1 ? " product-grid-single" : ""}`} aria-live="polite">
           {visibleProducts.map((product) => (
             <ProductCard
               key={`${product.brand}-${product.name}`}
@@ -281,7 +291,7 @@ export function CatalogSection({
           ))}
         </div>
       ) : (
-        <p className="empty-state">Nenhum notebook encontrado. Tente outro termo ou categoria.</p>
+        <p className="empty-state catalog-results-enter">Nenhum notebook encontrado. Tente outro termo ou categoria.</p>
       )}
       {pageCount > 1 && (
         <nav className="catalog-pagination" aria-label="Páginas do catálogo">

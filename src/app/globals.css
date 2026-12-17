@@ -778,7 +778,12 @@ h1, h2, h3, p { margin-top: 0; }
 .catalog-pagination [aria-current="page"] { background: #26352b; color: #fff; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .catalog-results-enter { animation: catalog-results-enter 320ms ease-out both; }
   #resultados-catalogo:target { animation: surface-enter 340ms cubic-bezier(.22, 1, .36, 1) both; }
+}
+@keyframes catalog-results-enter {
+  from { opacity: .45; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .brand-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px 16px; margin-bottom: 12px; }
 .brand-heading h2 { margin-bottom: 0; }
