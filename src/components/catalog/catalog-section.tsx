@@ -142,7 +142,7 @@ export function CatalogSection({
     if (query.trim()) params.set("query", query.trim());
     if (sortOrder !== "recommended") params.set("sort", sortOrder);
     if (nextPage > 1) params.set("pagina", String(nextPage));
-    return params.size ? `/?${params}#catalogo` : "/#catalogo";
+    return params.size ? `/?${params}#resultados-catalogo` : "/#resultados-catalogo";
   }
 
   const hasActiveFilters =
@@ -271,7 +271,7 @@ export function CatalogSection({
       </form>
 
       {filteredProducts.length > 0 ? (
-        <div className={`product-grid${filteredProducts.length === 1 ? " product-grid-single" : ""}`} aria-live="polite">
+        <div id="resultados-catalogo" tabIndex={-1} className={`product-grid${filteredProducts.length === 1 ? " product-grid-single" : ""}`} aria-live="polite">
           {visibleProducts.map((product) => (
             <ProductCard
               key={`${product.brand}-${product.name}`}

@@ -5,6 +5,7 @@ import {
   InstagramIcon,
   WhatsAppIcon,
 } from "@/components/icons/site-icons";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { SiteNavigation } from "@/components/layout/site-navigation";
 import { INSTAGRAM_URL, WHATSAPP_DIRECT_URL } from "@/lib/whatsapp";
 
@@ -44,6 +45,7 @@ export function SiteHeader({ query = "" }: { query?: string }) {
           <InstagramIcon />
           <span>Instagram</span>
         </a>
+        <ThemeToggle />
         <CartButton />
       </div>
     </header>

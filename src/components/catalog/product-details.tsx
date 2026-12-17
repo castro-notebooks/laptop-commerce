@@ -58,7 +58,11 @@ export function ProductDetails({ slug }: { slug: string }) {
         <div className="product-detail-summary">
           <span className="product-brand">{product.brand}</span>
           <h1>{product.name}</h1>
-          <p className="product-detail-description">{product.description}</p>
+          <p className="product-detail-description">
+            {product.description.replace(/(^|[^\S\r\n])[•*][^\S\r\n]+/gm, (marker, before: string) =>
+              before ? "\n• " : marker.replace("*", "•"),
+            )}
+          </p>
           <div className="product-detail-price">
             <span>
               <small>Preço atual</small>

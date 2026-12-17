@@ -22,8 +22,16 @@ export default async function RootLayout({
   const { products } = await readCatalog();
 
   return (
-    <html lang="pt-BR" data-scroll-behavior="smooth">
+    <html lang="pt-BR" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
+        <Script id="store-theme" strategy="beforeInteractive">{`
+          (() => {
+            let saved;
+            try { saved = localStorage.getItem("castro-theme"); } catch {}
+            const dark = saved === "dark" || (saved !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+            document.documentElement.dataset.theme = dark ? "dark" : "light";
+          })();
+        `}</Script>
         <Script id="home-reload-scroll" strategy="beforeInteractive">
           {`
             (() => {

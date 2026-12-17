@@ -18,51 +18,44 @@ export async function HeroSection() {
   const featured = selectHomepageProduct(products);
   const isDeal = featured ? discountRate(featured) > 0 : false;
   const angledPhoto = isDeal ? featured?.gallery.find(({ src }) => angledHomepagePhotos.has(src)) : undefined;
-  const photoSrc = angledPhoto?.src ?? featured?.image ?? "/images/lenovo-loq-15.jpg";
-  const photoDimensions = angledPhoto ?? featured?.imageDimensions ?? { width: 547, height: 549 };
 
   return (
     <section className="hero">
+      <div className="hero-art" aria-hidden="true" />
       <div className="hero-copy">
-        <div className="eyebrow"><span className="eyebrow-dot" /> Seu próximo notebook está aqui</div>
+        <div className="eyebrow"><span className="eyebrow-dot" /> Castro Notebooks</div>
         <h1>Mais tecnologia.<br /><span>Mais possibilidades.</span></h1>
         <p>
           Notebooks selecionados para estudar, trabalhar e criar. Escolha o seu
           e tire suas dúvidas direto com a gente.
         </p>
         <div className="hero-actions">
-          <a className="button button-dark" href="#catalogo">Explorar notebooks <span aria-hidden="true">↓</span></a>
+          <a className="button hero-catalog-link" href="#catalogo">Explorar notebooks <span aria-hidden="true">↓</span></a>
         </div>
-        {featured && (
-          <div className="hero-featured">
-            <div className="hero-featured-info">
-              <span className="eyebrow">{isDeal ? "Oferta em destaque" : "Notebook em destaque"}</span>
-              <strong>{featured.brand} {featured.name}</strong>
-              <div className="hero-featured-price">
-                <span className="product-price">{featured.price}</span>
-                {isDeal && <del className="product-previous-price">{featured.previousPrice}</del>}
-              </div>
-            </div>
-            <Link className="button hero-featured-link" href={`/produtos/${getProductSlug(featured)}`}>
-              {isDeal ? "Ver oferta" : "Ver notebook"} <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-        )}
       </div>
-      <div className="hero-laptop-stage">
-        <div className="hero-laptop-shadow" aria-hidden="true" />
-        <div className={photoSrc === "/images/lenovo-loq-15.jpg" ? "hero-laptop" : "hero-laptop hero-laptop-gallery-photo"}>
+      {featured && (
+        <div className="hero-featured">
           <Image
-            className="hero-laptop-photo"
-            src={photoSrc}
-            alt={angledPhoto && featured ? `${featured.brand} ${featured.name} visto de lado` : featured?.imageAlt ?? "Notebook gamer Lenovo LOQ 15 aberto"}
-            width={photoDimensions.width}
-            height={photoDimensions.height}
-            sizes="(max-width: 640px) 86vw, (max-width: 1200px) 41vw, 470px"
-            preload
+            className="hero-featured-photo"
+            src={angledPhoto?.src ?? featured.image}
+            alt=""
+            width={angledPhoto?.width ?? featured.imageDimensions.width}
+            height={angledPhoto?.height ?? featured.imageDimensions.height}
+            sizes="64px"
           />
+          <div className="hero-featured-info">
+            <span className="eyebrow">{isDeal ? "Oferta em destaque" : "Notebook em destaque"}</span>
+            <strong>{featured.brand} {featured.name}</strong>
+            <div className="hero-featured-price">
+              <span className="product-price">{featured.price}</span>
+              {isDeal && <del className="product-previous-price">{featured.previousPrice}</del>}
+            </div>
+          </div>
+          <Link className="button hero-featured-link" href={`/produtos/${getProductSlug(featured)}`}>
+            {isDeal ? "Ver oferta" : "Ver notebook"} <span aria-hidden="true">→</span>
+          </Link>
         </div>
-      </div>
+      )}
     </section>
   );
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CloseIcon, InstagramIcon, MenuIcon, WhatsAppIcon } from "@/components/icons/site-icons";
-import { INSTAGRAM_URL, WHATSAPP_DIRECT_URL } from "@/lib/whatsapp";
+import { getWhatsAppMessageUrl, INSTAGRAM_URL, WHATSAPP_DIRECT_URL } from "@/lib/whatsapp";
 
 const links = [
   { href: "/#catalogo", label: "Notebooks" },
@@ -11,12 +11,16 @@ const links = [
   { href: "/#fale-conosco", label: "Fale conosco" },
 ];
 
+const sellNotebookUrl = getWhatsAppMessageUrl(
+  "Olá! Gostaria de vender meu notebook. Como faço para enviar o modelo e as fotos para avaliação?",
+) ?? WHATSAPP_DIRECT_URL;
+
 export function SiteNavigation({ search }: { search: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 641px)");
+    const desktop = window.matchMedia("(width > 820px)");
     function closeOnDesktop(event: MediaQueryListEvent) {
       if (event.matches) dialog.current?.close();
     }
@@ -32,6 +36,9 @@ export function SiteNavigation({ search }: { search: ReactNode }) {
     <>
       <nav className="main-nav" aria-label="Navegação principal">
         {links.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
+        <a className="sell-notebook-link" href={sellNotebookUrl} target="_blank" rel="noopener noreferrer">
+          Compro seu notebook
+        </a>
       </nav>
       <button
         className="mobile-menu-toggle"
@@ -69,6 +76,9 @@ export function SiteNavigation({ search }: { search: ReactNode }) {
                 {label} <span aria-hidden="true">→</span>
               </Link>
             ))}
+            <a className="sell-notebook-link" href={sellNotebookUrl} target="_blank" rel="noopener noreferrer" onClick={closeMenu}>
+              Compro seu notebook <span aria-hidden="true">↗</span>
+            </a>
           </nav>
           <div className="mobile-nav-social">
             <a href={WHATSAPP_DIRECT_URL} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> WhatsApp</a>

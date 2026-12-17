@@ -1,11 +1,34 @@
 import { createHash } from "node:crypto";
-import { getProductSlug } from "@/data/products";
+import { getProductSlug, type Product } from "@/data/products";
 import { catalogConfigured, readCatalog } from "@/lib/catalog-server";
 
 const columns = ["id", "title", "description", "availability", "condition", "price", "link", "image_link", "brand"];
 
-function field(value: string) {
-  return value.replace(/[\t\r\n]+/g, " ").trim();
+function field(value: string, multiline = false) {
+  const normalized = value.replace(/\r\n?/g, "\n").replace(/\t/g, " ");
+  const text = multiline ? normalized : normalized.replace(/\n+/g, " ");
+  return `"${text.trim().replace(/"/g, '""')}"`;
+}
+
+function describe(product: Product) {
+  const details = product.details;
+  const bulletList = (heading: string, items: (string | undefined)[]) => {
+    const lines = items.filter((item): item is string => Boolean(item?.trim()));
+    return lines.length ? [heading, ...lines.map((item) => `• ${item.trim()}`)].join("\n") : "";
+  };
+
+  return [
+    product.description.trim(),
+    bulletList("Especificações", [...new Set([...product.specs, ...(details?.extraSpecs ?? [])])]),
+    bulletList("Condição e garantia", [
+      details?.condition,
+      details?.battery && `Bateria: ${details.battery}`,
+      details?.warranty && `Garantia: ${details.warranty}`,
+      details?.note,
+    ]),
+    bulletList("Itens inclusos", details?.includedItems ?? []),
+    bulletList("Programas instalados", details?.installedSoftware ?? []),
+  ].filter(Boolean).join("\n\n").slice(0, 5000).trimEnd();
 }
 
 export async function GET() {
@@ -23,7 +46,7 @@ export async function GET() {
     const originId = `castro-${createHash("sha256").update(slug).digest("hex").slice(0, 24)}`;
     const cents = Number(product.price.replace(/\D/g, ""));
     const price = `${(cents / 100).toFixed(2)} BRL`;
-    const description = [product.description, ...product.specs, ...(product.details?.extraSpecs ?? [])].join(" · ");
+    const description = describe(product);
     const photoRevision = createHash("sha256").update(product.image).digest("hex").slice(0, 12);
     const photo = product.image.startsWith("data:")
       ? `/imagens-catalogo/${slug}?v=${photoRevision}`
@@ -33,10 +56,10 @@ export async function GET() {
       originId, `${product.brand} ${product.name}`, description,
       product.metaListing.availability, product.metaListing.condition, price,
       new URL(`/produtos/${slug}`, site).href, new URL(photo, site).href, product.brand,
-    ].map(field).join("\t")];
+    ].map((value, index) => field(value, columns[index] === "description")).join("\t")];
   });
 
-  return new Response([columns.join("\t"), ...rows, ""].join("\n"), {
+  return new Response([columns.map((column) => field(column)).join("\t"), ...rows, ""].join("\n"), {
     headers: {
       "Content-Type": "text/tab-separated-values; charset=utf-8",
       "Cache-Control": "no-store",
