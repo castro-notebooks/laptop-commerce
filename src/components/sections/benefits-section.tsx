@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const benefits = [
   {
     number: "01",
@@ -14,6 +16,12 @@ const benefits = [
     title: "Sem compromisso",
     description: "Compare as opções no seu tempo. A decisão é sua, sem pressão.",
   },
+];
+
+const storePhotos = [
+  { file: "interior", alt: "Interior da Castro Notebooks com o letreiro da loja, o balcão e a vitrine iluminada" },
+  { file: "vitrine", alt: "Notebooks expostos nas prateleiras iluminadas da loja" },
+  { file: "atendimento", alt: "Balcão de atendimento com duas cadeiras e os emblemas das marcas na parede" },
 ];
 
 export function BenefitsSection() {
@@ -36,6 +44,21 @@ export function BenefitsSection() {
               </div>
               <span className="benefit-icon" aria-hidden="true">↗</span>
             </article>
+          ))}
+        </div>
+      </div>
+      <div className="store-gallery" aria-labelledby="store-gallery-title">
+        <h3 id="store-gallery-title">Conheça nossa loja</h3>
+        <div className="store-gallery-grid">
+          {storePhotos.map(({ file, alt }, index) => (
+            <div className={index === 0 ? "store-photo store-photo-main" : "store-photo"} key={file}>
+              <Image
+                src={`/images/loja/${file}.png`}
+                alt={alt}
+                fill
+                sizes={index === 0 ? "(max-width: 640px) 100vw, (max-width: 1260px) 62vw, 740px" : "(max-width: 640px) 50vw, (max-width: 1260px) 38vw, 452px"}
+              />
+            </div>
           ))}
         </div>
       </div>
