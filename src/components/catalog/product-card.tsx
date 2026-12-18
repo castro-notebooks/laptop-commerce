@@ -19,6 +19,7 @@ export function ProductCard({ product, sizes = "(max-width: 900px) 45vw, (max-wi
       <Link
         className="product-card-link"
         href={productUrl}
+        prefetch
         aria-label={`Ver detalhes de ${product.brand} ${product.name}`}
       >
         <div className="product-image-wrap">

@@ -84,7 +84,8 @@ export function ProductGallery({ brand, name, tag, images }: ProductGalleryProps
                 aria-hidden={index !== activeIndex}
                 width={photo.width}
                 height={photo.height}
-                loading="eager"
+                loading={index === activeIndex ? "eager" : "lazy"}
+                fetchPriority={index === activeIndex ? "high" : "low"}
                 sizes="(max-width: 800px) 100vw, 55vw"
               />
             );

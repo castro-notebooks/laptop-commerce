@@ -12,7 +12,7 @@ import { INSTAGRAM_URL, WHATSAPP_DIRECT_URL } from "@/lib/whatsapp";
 export function SiteHeader({ query = "" }: { query?: string }) {
   return (
     <header className="site-header">
-      <Link className="brand" href="/" aria-label="Castro Notebooks, início">
+      <Link className="brand" href="/" prefetch aria-label="Castro Notebooks, início">
         <span className="brand-logo">
           <svg className="brand-logo-filter" width="0" height="0" aria-hidden="true" focusable="false">
             <filter id="castro-logo-dark" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
@@ -31,7 +31,7 @@ export function SiteHeader({ query = "" }: { query?: string }) {
             width={1536}
             height={1024}
             sizes="(max-width: 820px) 88px, 108px"
-            priority
+            preload
           />
         </span>
       </Link>

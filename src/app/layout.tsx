@@ -22,7 +22,7 @@ export default async function RootLayout({
   const { products } = await readPublicCatalog();
 
   return (
-    <html lang="pt-BR" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="pt-BR" suppressHydrationWarning>
       <body>
         <Script id="store-theme" strategy="beforeInteractive">{`
           (() => {

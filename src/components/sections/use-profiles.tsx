@@ -13,7 +13,7 @@ export function UseProfiles() {
       <h2 id="profile-title">Escolha pelo seu tipo de uso</h2>
       <div className="profile-grid">
         {profiles.map(({ category, title, image, position }) => (
-          <Link className="profile-card" key={category} href={`/?category=${category}#catalogo`}>
+          <Link className="profile-card" key={category} href={`/?category=${category}#catalogo`} prefetch>
             <Image
               src={image}
               alt=""

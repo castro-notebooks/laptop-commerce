@@ -2,7 +2,13 @@
 
 import { useEffect } from "react";
 
-const sectionHashes = new Set(["#catalogo", "#resultados-catalogo", "#sobre", "#fale-conosco"]);
+const sectionHashes = new Set([
+  "#catalogo",
+  "#resultados-catalogo",
+  "#sobre",
+  "#fale-conosco",
+  "#perguntas-frequentes",
+]);
 
 function scrollToSection(hash: string) {
   if (!sectionHashes.has(hash)) return false;

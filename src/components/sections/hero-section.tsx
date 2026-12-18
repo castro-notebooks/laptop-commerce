@@ -51,7 +51,7 @@ export async function HeroSection() {
               {isDeal && <del className="product-previous-price">{featured.previousPrice}</del>}
             </div>
           </div>
-          <Link className="button hero-featured-link" href={`/produtos/${getProductSlug(featured)}`}>
+          <Link className="button hero-featured-link" href={`/produtos/${getProductSlug(featured)}`} prefetch>
             {isDeal ? "Ver oferta" : "Ver notebook"} <span aria-hidden="true">→</span>
           </Link>
         </div>

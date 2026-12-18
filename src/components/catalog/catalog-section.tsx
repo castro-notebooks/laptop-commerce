@@ -197,6 +197,7 @@ export function CatalogSection({
                 <Link
                   className={`filter-button${activeFilter === filter.id ? " is-active" : ""}`}
                   href={`${categoryHref}#catalogo`}
+                  prefetch
                   key={filter.id}
                   aria-current={activeFilter === filter.id ? "page" : undefined}
                   onNavigate={(event) => {
