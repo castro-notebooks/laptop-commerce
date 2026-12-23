@@ -5,10 +5,9 @@ import { ProductPurchaseActions } from "@/components/catalog/product-purchase-ac
 
 type ProductCardProps = {
   product: Product;
-  sizes?: string;
 };
 
-export function ProductCard({ product, sizes = "(max-width: 900px) 45vw, (max-width: 1570px) 31vw, 470px" }: ProductCardProps) {
+export function ProductCard({ product }: ProductCardProps) {
   const productUrl = `/produtos/${getProductSlug(product)}`;
   const graphicsIndex = product.specs.findIndex((spec) =>
     /\b(?:GeForce|RTX|GTX|Radeon|Intel Arc)\b/i.test(spec),
@@ -29,7 +28,7 @@ export function ProductCard({ product, sizes = "(max-width: 900px) 45vw, (max-wi
             alt={product.imageAlt}
             width={product.imageDimensions.width}
             height={product.imageDimensions.height}
-            sizes={sizes}
+            sizes="(max-width: 900px) 45vw, (max-width: 1565px) 23vw, 345px"
           />
           <span className="product-tag">{product.tag}</span>
         </div>
@@ -55,7 +54,7 @@ export function ProductCard({ product, sizes = "(max-width: 900px) 45vw, (max-wi
       <div className="product-info product-card-footer">
         <div className="product-bottom">
           <div className="product-card-price">
-            <span className="price-label">A partir de</span>
+            <span className="price-label">{product.kind === "monitor" ? "À vista" : "A partir de"}</span>
             <strong className="product-price">{product.price}</strong>
             {product.previousPrice && <del className="product-previous-price">{product.previousPrice}</del>}
           </div>

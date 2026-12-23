@@ -235,7 +235,7 @@ export function ManageCatalog({ products, hiddenProducts, initialQuery }: { prod
                 <legend>Destaque na capa</legend>
                 <label className="admin-meta-toggle">
                   <input name="homepageHighlight" type="checkbox" defaultChecked={Boolean(editing?.homepageHighlight)} aria-describedby="highlight-help" />
-                  Destacar este notebook
+                  Destacar este produto
                 </label>
                 <label>Data final em horário de Brasília
                   <input type="date" name="highlightUntil" defaultValue={editing?.homepageHighlight?.until} aria-describedby="highlight-help" />

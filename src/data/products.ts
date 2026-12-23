@@ -1,4 +1,5 @@
 import publishedCatalog from "./published-catalog.json";
+import { newNotebooks } from "./notebooks";
 
 export type ProductCategory = "gamer" | "estudo" | "trabalho";
 
@@ -24,6 +25,7 @@ export type MetaListing = {
 };
 
 export type Product = {
+  kind?: "notebook" | "monitor";
   republished?: boolean;
   catalogSlug?: string;
   staticSlug?: string;
@@ -31,6 +33,7 @@ export type Product = {
   name: string;
   description: string;
   price: string;
+  cardPayment?: string;
   previousPrice: string;
   category: ProductCategory[];
   tag: string;
@@ -489,6 +492,12 @@ const legacyProducts: Product[] = [
   },
 ];
 
+const aocGallery = Array.from({ length: 5 }, (_, index) => ({
+  src: `/images/product-gallery/aoc-gamer-27-144hz-0${index + 1}.jpg`,
+  width: 1200,
+  height: 1600,
+}));
+
 const currentProducts: Product[] = [
   {
     brand: "Lenovo",
@@ -521,6 +530,39 @@ const currentProducts: Product[] = [
       installedSoftware: ["Office e programas instalados"],
       warranty: "90 dias",
     },
+  },
+  ...newNotebooks,
+  {
+    kind: "monitor",
+    staticSlug: "aoc-gamer-27-144hz",
+    brand: "AOC",
+    name: "Monitor Gamer 27” Full HD IPS - 144 Hz / 1 ms",
+    price: "R$ 799,99",
+    previousPrice: "",
+    category: ["gamer"],
+    tag: "Monitor 144 Hz",
+    description: [
+      "Especificações:",
+      "• Tela plana de 27” Full HD com painel IPS antirreflexivo",
+      "• 144 Hz e tempo de resposta de 1 ms",
+      "• Compatível com FreeSync Premium e G-Sync",
+      "",
+      "Preço à vista. Até 12x no cartão (consulte taxas).",
+    ].join("\n"),
+    specs: [
+      "Tela plana de 27” (16:9)",
+      "Full HD (1920 × 1080)",
+      "IPS, 144 Hz e 1 ms",
+      "Acabamento antirreflexivo (3H) e iluminação W-LED",
+      "Compatível com FreeSync Premium e G-Sync",
+      "Brilho de 250 cd/m²",
+      "Contraste estático de 1.000:1 e dinâmico de 20.000.000:1",
+      "Ângulos de visão de 178° na horizontal e na vertical",
+    ],
+    image: aocGallery[0].src,
+    imageDimensions: { width: 1200, height: 1600 },
+    imageAlt: "Monitor gamer AOC de 27 polegadas com base preta e detalhes vermelhos",
+    gallery: aocGallery,
   },
 ];
 

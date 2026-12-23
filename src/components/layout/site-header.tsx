@@ -67,17 +67,17 @@ export function SiteHeader({ query = "" }: { query?: string }) {
 
 function HeaderSearch({ query }: { query: string }) {
   return (
-    <form action="/#catalogo" method="get" className="header-search" role="search" aria-label="Busca de notebooks">
+    <form action="/#catalogo" method="get" className="header-search" role="search" aria-label="Busca de produtos">
       <input
         key={query}
         type="search"
         name="query"
-        aria-label="Buscar por notebook, marca ou especificação"
-        placeholder="Buscar notebooks..."
+        aria-label="Buscar por produto, marca ou especificação"
+        placeholder="Buscar produtos..."
         defaultValue={query}
         autoComplete="off"
       />
-      <button type="submit" aria-label="Buscar notebooks">
+      <button type="submit" aria-label="Buscar produtos">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <circle cx="10.5" cy="10.5" r="6.5" />
           <path d="m15.5 15.5 4 4" strokeLinecap="round" />

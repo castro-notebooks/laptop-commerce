@@ -126,6 +126,7 @@ export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string)
   if (!image || !imageDimensions || !gallery?.length) return "Selecione pelo menos uma foto.";
 
   const product: Product = {
+    kind: current?.kind,
     republished: archivedSlugs.has(slug) || undefined,
     brand: draft.brand,
     name: draft.name,
@@ -133,6 +134,7 @@ export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string)
     tag: draft.tag,
     category: draft.category,
     price: draft.price,
+    cardPayment: current?.cardPayment,
     previousPrice: draft.previousPrice,
     specs: draft.specs,
     details: {

@@ -28,16 +28,20 @@ export function ProductDetails({ slug }: { slug: string }) {
     ...new Set([...product.specs, ...(product.details?.extraSpecs ?? [])]),
   ];
   const details = product.details;
+  const hasFacts = details && (details.condition || details.battery || details.includedItems?.length ||
+    details.installedSoftware?.length || details.warranty || details.note);
+  const kind = product.kind ?? "notebook";
   const priceInCents = (price: string) => Number(price.replace(/\D/g, ""));
   const currentPrice = priceInCents(product.price);
   const relatedProducts = products
     .filter((candidate) =>
-      candidate !== product && candidate.category.some((category) => product.category.includes(category)),
+      candidate !== product && (candidate.kind ?? "notebook") === kind &&
+      candidate.category.some((category) => product.category.includes(category)),
     )
     .sort((first, second) =>
       Math.abs(priceInCents(first.price) - currentPrice) - Math.abs(priceInCents(second.price) - currentPrice),
     )
-    .slice(0, 3);
+    .slice(0, 4);
 
   return (
   <main className="product-detail-page">
@@ -77,7 +81,7 @@ export function ProductDetails({ slug }: { slug: string }) {
         </div>
       </div>
 
-      <div className="product-detail-panels">
+      <div className={hasFacts ? "product-detail-panels" : "product-detail-panels has-single-panel"}>
         <section className="product-detail-panel">
           <h2>Especificações</h2>
           <ul className="product-detail-specs">
@@ -85,9 +89,9 @@ export function ProductDetails({ slug }: { slug: string }) {
           </ul>
         </section>
 
-        {details && (
+        {details && Boolean(hasFacts) && (
           <section className="product-detail-panel">
-            <h2>Sobre este notebook</h2>
+            <h2>Sobre este {kind}</h2>
             <ul className="product-detail-facts">
               {details.condition && (
                 <li><strong>Condição</strong><span>{details.condition}</span></li>
@@ -117,7 +121,7 @@ export function ProductDetails({ slug }: { slug: string }) {
       <section className="product-detail-purchase">
         <div>
           <h2>Compra e atendimento</h2>
-          <p>Parcelamento em até 12x no cartão; consulte as taxas.</p>
+          <p>{product.cardPayment ?? "Parcelamento em até 12x no cartão (consulte taxas)"}.</p>
           <p>Para pagamento via PIX ou dinheiro, confirme o valor atualizado com a loja.</p>
           <p>
             Edifício Via Import Center, 1º andar, sala 208, ao lado da Feira dos Importados.
@@ -136,7 +140,7 @@ export function ProductDetails({ slug }: { slug: string }) {
 
       {relatedProducts.length > 0 && (
         <section className="related-products" aria-labelledby="related-title">
-          <h2 id="related-title">Notebooks parecidos</h2>
+          <h2 id="related-title">{kind === "monitor" ? "Monitores parecidos" : "Notebooks parecidos"}</h2>
           <div className="product-grid">
             {relatedProducts.map((candidate) => (
               <ProductCard key={getProductSlug(candidate)} product={candidate} />

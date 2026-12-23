@@ -220,7 +220,7 @@ export function CartDrawer() {
           <div className="cart-empty">
             <p>Seu carrinho está vazio.</p>
             <Link href="/#catalogo" onClick={closeCart}>
-              Ver notebooks
+              Ver produtos
             </Link>
           </div>
         )}

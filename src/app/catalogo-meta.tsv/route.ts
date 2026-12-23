@@ -32,7 +32,7 @@ function describe(product: Product, title: string) {
     ].filter(Boolean).join("\n"),
     software && `Pronto para usar\nJá entregue com ${software.replace(/\.$/, "")}.`,
     warranty && (/^garantia\b/i.test(warranty) ? warranty : `Garantia de ${warranty}`),
-    `Parcelamos no cartão em até 12x (consulte taxas)\n${product.price} à vista no PIX ou dinheiro`,
+    `${product.cardPayment ?? "Parcelamos no cartão em até 12x (consulte taxas)"}\n${product.price} à vista no PIX ou dinheiro`,
     "Edifício Via Import Center\nSala 208 - 1º andar\nAo lado da Feira dos Importados\n@castroinfor",
   ].filter(Boolean).join("\n\n").slice(0, 5000).trimEnd();
 }

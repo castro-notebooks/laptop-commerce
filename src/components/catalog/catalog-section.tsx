@@ -189,7 +189,7 @@ export function CatalogSection({
       <form action="/#catalogo" className="catalog-tools" method="get" onChange={() => setFiltersChanged(true)}>
         <input type="hidden" name="category" value={activeFilter} />
         <div className="catalog-tools-primary">
-          <nav className="filter-list" aria-label="Filtrar notebooks por categoria">
+          <nav className="filter-list" aria-label="Filtrar produtos por categoria">
             {filters.map((filter) => {
               const categoryHref = filter.id === "todos" ? "/" : `/?category=${filter.id}`;
 
@@ -213,12 +213,12 @@ export function CatalogSection({
           </nav>
           <label className="search-box">
             <span className="search-icon" aria-hidden="true">⌕</span>
-            <span className="sr-only">Buscar por notebook, marca ou especificação</span>
+            <span className="sr-only">Buscar por produto, marca ou especificação</span>
             <input
               ref={searchInput}
               type="search"
               name="query"
-              placeholder="Buscar notebook, marca ou especificação..."
+              placeholder="Buscar produto, marca ou especificação..."
               autoComplete="off"
               value={query}
               onChange={(event) => {
@@ -275,8 +275,8 @@ export function CatalogSection({
         </div>
         <p className="catalog-results" aria-live="polite">
           {filteredProducts.length === 1
-            ? "1 notebook encontrado"
-            : `${filteredProducts.length} notebooks encontrados`}
+            ? "1 produto encontrado"
+            : `${filteredProducts.length} produtos encontrados`}
           {pageCount > 1 && ` · Mostrando ${pageStart + 1}–${pageStart + visibleProducts.length}`}
         </p>
       </form>
@@ -287,12 +287,11 @@ export function CatalogSection({
             <ProductCard
               key={`${product.brand}-${product.name}`}
               product={product}
-              sizes="(max-width: 900px) 45vw, (max-width: 1240px) 22vw, 272px"
             />
           ))}
         </div>
       ) : (
-        <p className="empty-state catalog-results-enter">Nenhum notebook encontrado. Tente outro termo ou categoria.</p>
+        <p className="empty-state catalog-results-enter">Nenhum produto encontrado. Tente outro termo ou categoria.</p>
       )}
       {pageCount > 1 && (
         <nav className="catalog-pagination" aria-label="Páginas do catálogo">

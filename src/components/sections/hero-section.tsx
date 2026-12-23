@@ -30,7 +30,7 @@ export async function HeroSection() {
           e tire suas dúvidas direto com a gente.
         </p>
         <div className="hero-actions">
-          <a className="button hero-catalog-link" href="#catalogo">Explorar notebooks <span aria-hidden="true">↓</span></a>
+          <a className="button hero-catalog-link" href="#catalogo">Explorar catálogo <span aria-hidden="true">↓</span></a>
         </div>
       </div>
       {featured && (
@@ -44,7 +44,7 @@ export async function HeroSection() {
             sizes="64px"
           />
           <div className="hero-featured-info">
-            <span className="eyebrow">{isDeal ? "Oferta em destaque" : "Notebook em destaque"}</span>
+            <span className="eyebrow">{isDeal ? "Oferta em destaque" : "Produto em destaque"}</span>
             <strong>{featured.brand} {featured.name}</strong>
             <div className="hero-featured-price">
               <span className="product-price">{featured.price}</span>
@@ -52,7 +52,7 @@ export async function HeroSection() {
             </div>
           </div>
           <Link className="button hero-featured-link" href={`/produtos/${getProductSlug(featured)}`} prefetch>
-            {isDeal ? "Ver oferta" : "Ver notebook"} <span aria-hidden="true">→</span>
+            {isDeal ? "Ver oferta" : "Ver produto"} <span aria-hidden="true">→</span>
           </Link>
         </div>
       )}
