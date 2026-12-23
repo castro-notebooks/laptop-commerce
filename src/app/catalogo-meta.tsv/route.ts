@@ -11,6 +11,10 @@ function field(value: string, multiline = false) {
 }
 
 function describe(product: Product) {
+  // A formatted listing already contains the specifications and warranty.
+  if (/^Especificações:\s*[•*]/iu.test(product.description.trim())) {
+    return product.description.trim().slice(0, 5000);
+  }
   const details = product.details;
   const bulletList = (heading: string, items: (string | undefined)[]) => {
     const lines = items.filter((item): item is string => Boolean(item?.trim()));
@@ -53,7 +57,7 @@ export async function GET() {
       : product.image;
 
     return [[
-      originId, `${product.brand} ${product.name}`, description,
+      originId, product.name.includes(product.brand) ? product.name : `${product.brand} ${product.name}`, description,
       product.metaListing.availability, product.metaListing.condition, price,
       new URL(`/produtos/${slug}`, site).href, new URL(photo, site).href, product.brand,
     ].map((value, index) => field(value, columns[index] === "description")).join("\t")];

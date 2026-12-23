@@ -26,6 +26,7 @@ export type MetaListing = {
 export type Product = {
   republished?: boolean;
   catalogSlug?: string;
+  staticSlug?: string;
   brand: string;
   name: string;
   description: string;
@@ -48,8 +49,9 @@ const squareImageDimensions = { width: 547, height: 549 };
 const catalogPngDimensions = { width: 450, height: 544 };
 const ideapadImageDimensions = { width: 456, height: 549 };
 
-export function getProductSlug(product: Pick<Product, "brand" | "name" | "catalogSlug">) {
+export function getProductSlug(product: Pick<Product, "brand" | "name" | "catalogSlug" | "staticSlug">) {
   if (product.catalogSlug) return product.catalogSlug;
+  if (product.staticSlug) return product.staticSlug;
 
   return `${product.brand}-${product.name}`
     .normalize("NFD")
@@ -490,8 +492,18 @@ const legacyProducts: Product[] = [
 const currentProducts: Product[] = [
   {
     brand: "Lenovo",
-    name: "IdeaPad 3i Celeron",
-    description: "Notebook com tela de 15,6”, teclado numérico e Windows 11 instalado. Preço à vista no PIX ou em dinheiro.",
+    staticSlug: "lenovo-ideapad-3i-celeron",
+    name: "Notebook - IdeaPad 3i Lenovo Celeron 10ª Geração - 4 GB RAM / SSD 128 GB",
+    description: [
+      "Especificações:",
+      "• Tela de 15,6” e Intel Celeron de 10ª geração",
+      "• 4 GB de RAM DDR4 e SSD de 128 GB",
+      "• Windows 11 e Office instalados",
+      "",
+      "Revisado, com bateria em ótimo estado, carregador original e 90 dias de garantia.",
+      "À vista no PIX ou em dinheiro. Até 12x no cartão (consulte taxas).",
+    ].join("\n"),
+    metaListing: { condition: "used", availability: "in stock" },
     price: "R$ 1.250,00",
     previousPrice: "",
     category: ["estudo", "trabalho"],

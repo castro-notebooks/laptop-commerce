@@ -287,6 +287,8 @@ h1, h2, h3, p { margin-top: 0; }
 .catalog-results { margin: 0; color: var(--muted); font-size: 12px; }
 .product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 25px 20px; }
 .related-products .product-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); }
+.related-products .product-card:only-child { width: 100%; max-width: 320px; }
+.related-products .product-card:only-child .product-description { display: none; }
 .product-grid.product-grid-single { grid-template-columns: minmax(0, 460px); justify-content: center; }
 @media (min-width: 901px) {
   .catalog { --content-width: 1140px; }
