@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getProductSlug, products, type Product } from "@/data/products";
-import { adminCookie, catalogConfigured, catalogRequest, isCatalogAdmin, publicCatalogTag, readCatalog, supabaseRequest } from "@/lib/catalog-server";
+import { adminCookie, archivedSlugs, catalogConfigured, catalogRequest, isCatalogAdmin, publicCatalogTag, readCatalog, supabaseRequest } from "@/lib/catalog-server";
 
 export async function loginCatalog(_previous: string, form: FormData) {
   if (!catalogConfigured()) return "O acesso ao painel ainda não foi configurado.";
@@ -126,6 +126,7 @@ export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string)
   if (!image || !imageDimensions || !gallery?.length) return "Selecione pelo menos uma foto.";
 
   const product: Product = {
+    republished: archivedSlugs.has(slug) || undefined,
     brand: draft.brand,
     name: draft.name,
     description: draft.description,
@@ -174,11 +175,26 @@ function validSlug(slug: unknown): slug is string {
 export async function changeCatalogVisibility(slug: string, restore: boolean, permanently = false) {
   if (!await isCatalogAdmin()) return "Sessão expirada. Entre novamente para alterar o catálogo.";
   if (!validSlug(slug)) return "Produto inválido.";
-  const original = products.some((product) => getProductSlug(product) === slug);
+  const archived = archivedSlugs.has(slug);
+  const original = archived || products.some((product) => getProductSlug(product) === slug);
   if (restore && !original) return "Produto original não encontrado.";
   if (permanently && (!original || restore)) return "Produto inválido para remoção definitiva.";
 
   try {
+    if (archived && (restore || permanently)) {
+      const entry = (await readCatalog()).hiddenProducts.find((item) => getProductSlug(item) === slug);
+      if (!entry) return "Produto oculto não encontrado.";
+      const product = permanently ? { removed: true } : { ...entry, republished: true };
+      const result = await catalogRequest("", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify({ slug, hidden: permanently, product }),
+      });
+      if (!result.ok) return "Não foi possível atualizar o catálogo.";
+      updateTag(publicCatalogTag);
+      revalidatePath("/", "layout");
+      return null;
+    }
     const response = permanently
       ? await catalogRequest(`?slug=eq.${slug}&hidden=eq.true`, {
           method: "PATCH",

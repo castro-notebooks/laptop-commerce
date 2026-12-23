@@ -24,6 +24,7 @@ export type MetaListing = {
 };
 
 export type Product = {
+  republished?: boolean;
   catalogSlug?: string;
   brand: string;
   name: string;
@@ -76,7 +77,7 @@ function getProductGallery(
 const ideapadCeleronGallery = getProductGallery("Lenovo", "IdeaPad 3i Celeron", 4)
   .map(({ src }) => ({ src, width: 1200, height: 1600 }));
 
-const originalProducts: Product[] = [
+const legacyProducts: Product[] = [
   {
     brand: "Lenovo",
     name: "LOQ 15",
@@ -484,6 +485,9 @@ const originalProducts: Product[] = [
       warranty: "90 dias",
     },
   },
+];
+
+const currentProducts: Product[] = [
   {
     brand: "Lenovo",
     name: "IdeaPad 3i Celeron",
@@ -510,4 +514,8 @@ const originalProducts: Product[] = [
 
 const { products: publishedProducts }: { products: Product[] | null } = publishedCatalog as { products: Product[] | null };
 
-export const products = publishedProducts ?? originalProducts;
+export const products = publishedProducts ?? [...legacyProducts, ...currentProducts];
+export const localCatalog = {
+  products: publishedProducts ?? currentProducts,
+  hiddenProducts: publishedProducts ? [] : legacyProducts,
+};

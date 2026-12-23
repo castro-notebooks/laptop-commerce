@@ -296,7 +296,7 @@ export function ManageCatalog({ products, hiddenProducts, initialQuery }: { prod
             </ul>
             {visibleHiddenProducts.length > 0 && (
               <>
-                <h2>Produtos originais ocultos</h2>
+                <h2>Produtos ocultos</h2>
                 <ul className="admin-list">
                   {visibleHiddenProducts.map((product) => {
                     const slug = getProductSlug(product);

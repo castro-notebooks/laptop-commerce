@@ -3,7 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { getProductSlug, products, type Product } from "@/data/products";
+import { getProductSlug, localCatalog, products, type Product } from "@/data/products";
 
 export const adminCookie = "castro-catalog-session";
 type CatalogRow = { slug: string; product: Product | { removed: true } | null; hidden: boolean };
@@ -42,8 +42,14 @@ export async function isCatalogAdmin() {
   }
 }
 
+// These two listings were still public when the new inventory started.
+export const archivedSlugs = new Set([
+  "lenovo-loq-15",
+  "lenovo-notebook-3i-lenovo-i5-11-geracao-8-gb-ram-ssd-256-ssd",
+]);
+
 export const readCatalog = cache(async () => {
-  if (!catalogConfigured()) return { products, hiddenProducts: [] as Product[] };
+  if (!catalogConfigured()) return localCatalog;
   const catalog = new Map(products.map((product) => [getProductSlug(product), product]));
   const hiddenProducts: Product[] = [];
   // PostgREST limits the number of rows per response.
@@ -60,13 +66,20 @@ export const readCatalog = cache(async () => {
       const entry = product ?? catalog.get(slug);
       if (!entry) continue;
       if (hidden) {
-        hiddenProducts.push(entry);
+        hiddenProducts.push({ ...entry, catalogSlug: slug });
         catalog.delete(slug);
       } else {
         catalog.set(slug, { ...entry, catalogSlug: slug });
       }
     }
     if (rows.length < pageSize) break;
+  }
+  for (const slug of archivedSlugs) {
+    const entry = catalog.get(slug);
+    if (entry && !entry.republished) {
+      hiddenProducts.push(entry);
+      catalog.delete(slug);
+    }
   }
   return { products: [...catalog.values()], hiddenProducts };
 });
@@ -78,10 +91,10 @@ const getCachedPublicCatalog = unstable_cache(
     const { products } = await readCatalog();
     return { products };
   },
-  [publicCatalogTag],
+  [publicCatalogTag, "ideapad-catalog"],
   { tags: [publicCatalogTag], revalidate: 60 },
 );
 
 export const readPublicCatalog = cache(async () =>
-  catalogConfigured() ? getCachedPublicCatalog() : { products },
+  catalogConfigured() ? getCachedPublicCatalog() : { products: localCatalog.products },
 );
