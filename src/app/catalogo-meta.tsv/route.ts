@@ -10,28 +10,30 @@ function field(value: string, multiline = false) {
   return `"${text.trim().replace(/"/g, '""')}"`;
 }
 
-function describe(product: Product) {
-  // A formatted listing already contains the specifications and warranty.
-  if (/^Especificações:\s*[•*]/iu.test(product.description.trim())) {
-    return product.description.trim().slice(0, 5000);
-  }
+function describe(product: Product, title: string) {
   const details = product.details;
-  const bulletList = (heading: string, items: (string | undefined)[]) => {
-    const lines = items.filter((item): item is string => Boolean(item?.trim()));
-    return lines.length ? [heading, ...lines.map((item) => `• ${item.trim()}`)].join("\n") : "";
-  };
+  const specs = [...new Set([...product.specs, ...(details?.extraSpecs ?? [])])];
+  const screen = specs.filter((spec) => /^tela\b/i.test(spec));
+  const other = specs.filter((spec) => !/^tela\b/i.test(spec));
+  const battery = details?.battery;
+  const software = details?.installedSoftware?.join(", ");
+  const warranty = details?.warranty;
+  const summary = product.description.trim();
 
   return [
-    product.description.trim(),
-    bulletList("Especificações", [...new Set([...product.specs, ...(details?.extraSpecs ?? [])])]),
-    bulletList("Condição e garantia", [
+    title,
+    /^Especificações:\s*[•*]/iu.test(summary) ? "" : summary,
+    specs.length && ["Especificações:", ...[...screen, ...other].map((spec) => `* ${spec}`)].join("\n"),
+    [
       details?.condition,
-      details?.battery && `Bateria: ${details.battery}`,
-      details?.warranty && `Garantia: ${details.warranty}`,
+      battery && `* ${/^bateria\b/i.test(battery) ? battery : "Bateria: " + battery}`,
+      ...(details?.includedItems ?? []).map((item) => `* Acompanha ${item}`),
       details?.note,
-    ]),
-    bulletList("Itens inclusos", details?.includedItems ?? []),
-    bulletList("Programas instalados", details?.installedSoftware ?? []),
+    ].filter(Boolean).join("\n"),
+    software && `Pronto para usar\nJá entregue com ${software.replace(/\.$/, "")}.`,
+    warranty && (/^garantia\b/i.test(warranty) ? warranty : `Garantia de ${warranty}`),
+    `Parcelamos no cartão em até 12x (consulte taxas)\n${product.price} à vista no PIX ou dinheiro`,
+    "Edifício Via Import Center\nSala 208 - 1º andar\nAo lado da Feira dos Importados\n@castroinfor",
   ].filter(Boolean).join("\n\n").slice(0, 5000).trimEnd();
 }
 
@@ -50,14 +52,15 @@ export async function GET() {
     const originId = `castro-${createHash("sha256").update(slug).digest("hex").slice(0, 24)}`;
     const cents = Number(product.price.replace(/\D/g, ""));
     const price = `${(cents / 100).toFixed(2)} BRL`;
-    const description = describe(product);
+    const title = product.name.includes(product.brand) ? product.name : `${product.brand} ${product.name}`;
+    const description = describe(product, title);
     const photoRevision = createHash("sha256").update(product.image).digest("hex").slice(0, 12);
     const photo = product.image.startsWith("data:")
       ? `/imagens-catalogo/${slug}?v=${photoRevision}`
       : product.image;
 
     return [[
-      originId, product.name.includes(product.brand) ? product.name : `${product.brand} ${product.name}`, description,
+      originId, title, description,
       product.metaListing.availability, product.metaListing.condition, price,
       new URL(`/produtos/${slug}`, site).href, new URL(photo, site).href, product.brand,
     ].map((value, index) => field(value, columns[index] === "description")).join("\t")];
