@@ -73,6 +73,9 @@ function getProductGallery(
   }));
 }
 
+const ideapadCeleronGallery = getProductGallery("Lenovo", "IdeaPad 3i Celeron", 4)
+  .map(({ src }) => ({ src, width: 1200, height: 1600 }));
+
 const originalProducts: Product[] = [
   {
     brand: "Lenovo",
@@ -478,6 +481,28 @@ const originalProducts: Product[] = [
       battery: "Em ótimo estado.",
       includedItems: ["Carregador original"],
       installedSoftware: ["Office e programas instalados"],
+      warranty: "90 dias",
+    },
+  },
+  {
+    brand: "Lenovo",
+    name: "IdeaPad 3i Celeron",
+    description: "Notebook com tela de 15,6”, teclado numérico e Windows 11 instalado. Preço à vista no PIX ou em dinheiro.",
+    price: "R$ 1.250,00",
+    previousPrice: "",
+    category: ["estudo", "trabalho"],
+    tag: "Intel Celeron",
+    specs: ["Intel Celeron de 10ª geração", "4 GB RAM DDR4", "SSD 128 GB", "Tela 15,6”"],
+    image: ideapadCeleronGallery[0].src,
+    imageDimensions: { width: 1200, height: 1600 },
+    imageAlt: "Lenovo IdeaPad 3i prata aberto, com teclado numérico",
+    gallery: ideapadCeleronGallery,
+    details: {
+      extraSpecs: ["Wi-Fi e Bluetooth", "Teclado numérico"],
+      condition: "Revisado e funcionando perfeitamente.",
+      battery: "Em ótimo estado.",
+      includedItems: ["Carregador original"],
+      installedSoftware: ["Windows 11, Office e outros programas instalados"],
       warranty: "90 dias",
     },
   },
