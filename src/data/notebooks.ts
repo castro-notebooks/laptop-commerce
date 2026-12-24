@@ -19,6 +19,7 @@ type Notebook = {
   reviewed?: boolean;
   charger?: boolean;
   cardPayment?: string;
+  installedSoftware?: string;
 };
 
 const samsung = {
@@ -207,6 +208,51 @@ const notebooks: Notebook[] = [
     cpu: "Intel Core i5 de 10ª geração",
     storage: "SSD 256 GB",
   },
+  {
+    slug: "acer-i5-8-128gb-1tb",
+    brand: "Acer",
+    model: "Acer i5 8ª Geração",
+    price: "R$ 1.699,99",
+    tag: "Intel i5 8ª geração",
+    cpu: "Intel Core i5 de 8ª geração",
+    storage: "SSD NVMe 128 GB + HD 1 TB",
+  },
+  {
+    slug: "lenovo-ideapad-1-celeron-128gb",
+    brand: "Lenovo",
+    model: "Lenovo IdeaPad 1 Celeron",
+    price: "R$ 1.350,00",
+    tag: "Intel Celeron",
+    cpu: "Intel Celeron",
+    memory: "4 GB RAM DDR4",
+    storage: "SSD 128 GB",
+  },
+  {
+    slug: "samsung-i3-11-256gb",
+    brand: "Samsung",
+    model: "Samsung i3 11ª Geração",
+    price: "R$ 1.650,00",
+    tag: "Intel i3 11ª geração",
+    cpu: "Intel Core i3 de 11ª geração",
+    memory: "4 GB RAM DDR4",
+    storage: "SSD NVMe 256 GB",
+    screen: "Tela 15,6” Full HD",
+    warranty: "90 dias (loja)",
+    installedSoftware: "Office e programas instalados",
+  },
+  {
+    slug: "lenovo-ideapad-gaming-3-i5-11-gtx-1650",
+    brand: "Lenovo",
+    model: "Lenovo IdeaPad Gaming 3 i5 11ª Geração",
+    price: "R$ 2.899,99",
+    tag: "GTX 1650",
+    cpu: "Intel Core i5 de 11ª geração",
+    memory: "16 GB RAM DDR4",
+    storage: "SSD NVMe 512 GB",
+    screen: "Tela 15,6” Full HD",
+    graphics: "NVIDIA GeForce GTX 1650 4 GB",
+    gaming: true,
+  },
 ];
 
 export const newNotebooks: Product[] = notebooks.map((item): Product => {
@@ -250,7 +296,7 @@ export const newNotebooks: Product[] = notebooks.map((item): Product => {
       condition: item.reviewed === false ? undefined : "Notebook revisado e funcionando perfeitamente",
       battery,
       includedItems: item.charger === false ? [] : ["carregador original"],
-      installedSoftware: [brand === "Samsung" ? "Office instalado" : "Office e programas instalados"],
+      installedSoftware: [item.installedSoftware ?? (brand === "Samsung" ? "Office instalado" : "Office e programas instalados")],
       warranty: warranty ?? undefined,
     },
   };
