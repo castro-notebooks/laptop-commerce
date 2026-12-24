@@ -29,6 +29,7 @@ export type Product = {
   republished?: boolean;
   catalogSlug?: string;
   staticSlug?: string;
+  catalogPublishedAt?: string;
   brand: string;
   name: string;
   description: string;

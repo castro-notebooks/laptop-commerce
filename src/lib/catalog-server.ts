@@ -69,7 +69,11 @@ export const readCatalog = cache(async () => {
         hiddenProducts.push({ ...entry, catalogSlug: slug });
         catalog.delete(slug);
       } else {
-        catalog.set(slug, { ...entry, catalogSlug: slug });
+        catalog.set(slug, {
+          ...entry,
+          catalogSlug: slug,
+          catalogPublishedAt: entry.catalogPublishedAt ?? catalog.get(slug)?.catalogPublishedAt,
+        });
       }
     }
     if (rows.length < pageSize) break;

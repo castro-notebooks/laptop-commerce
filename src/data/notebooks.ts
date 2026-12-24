@@ -20,7 +20,10 @@ type Notebook = {
   charger?: boolean;
   cardPayment?: string;
   installedSoftware?: string;
+  catalogPublishedAt?: string;
 };
+
+const december24Publication = "2026-12-24T00:00:00-03:00";
 
 const samsung = {
   brand: "Samsung",
@@ -210,6 +213,7 @@ const notebooks: Notebook[] = [
   },
   {
     slug: "acer-i5-8-128gb-1tb",
+    catalogPublishedAt: december24Publication,
     brand: "Acer",
     model: "Acer i5 8ª Geração",
     price: "R$ 1.699,99",
@@ -219,6 +223,7 @@ const notebooks: Notebook[] = [
   },
   {
     slug: "lenovo-ideapad-1-celeron-128gb",
+    catalogPublishedAt: december24Publication,
     brand: "Lenovo",
     model: "Lenovo IdeaPad 1 Celeron",
     price: "R$ 1.350,00",
@@ -229,6 +234,7 @@ const notebooks: Notebook[] = [
   },
   {
     slug: "samsung-i3-11-256gb",
+    catalogPublishedAt: december24Publication,
     brand: "Samsung",
     model: "Samsung i3 11ª Geração",
     price: "R$ 1.650,00",
@@ -242,6 +248,7 @@ const notebooks: Notebook[] = [
   },
   {
     slug: "lenovo-ideapad-gaming-3-i5-11-gtx-1650",
+    catalogPublishedAt: december24Publication,
     brand: "Lenovo",
     model: "Lenovo IdeaPad Gaming 3 i5 11ª Geração",
     price: "R$ 2.899,99",
@@ -269,6 +276,7 @@ export const newNotebooks: Product[] = notebooks.map((item): Product => {
   const name = `Notebook - ${model} - ${memory.replace(/ DDR[45]$/, "")} / ${storage}`;
   return {
     staticSlug: slug,
+    catalogPublishedAt: item.catalogPublishedAt,
     brand,
     name: graphics ? `${name} / ${graphics}` : name,
     price,

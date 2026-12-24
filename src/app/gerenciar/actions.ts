@@ -57,7 +57,7 @@ function validPrice(value: unknown): value is string {
     Number(value.replace(/\D/g, "")) > 0;
 }
 
-type ProductDraft = Omit<Product, "catalogSlug" | "image" | "imageAlt" | "imageDimensions" | "gallery" | "homepageHighlight"> &
+type ProductDraft = Omit<Product, "catalogSlug" | "catalogPublishedAt" | "image" | "imageAlt" | "imageDimensions" | "gallery" | "homepageHighlight"> &
   Partial<Pick<Product, "gallery">> & { homepageHighlight?: { until: string } };
 
 export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string) {
@@ -127,6 +127,7 @@ export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string)
 
   const product: Product = {
     kind: current?.kind,
+    catalogPublishedAt: current ? current.catalogPublishedAt : new Date().toISOString(),
     republished: archivedSlugs.has(slug) || undefined,
     brand: draft.brand,
     name: draft.name,

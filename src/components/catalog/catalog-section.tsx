@@ -114,9 +114,12 @@ export function CatalogSection({
       return matchesCategory && matchesBrand && matchesPrice && matchesCatalogSearch(product, normalizedQuery);
     });
 
-    if (sortOrder === "recommended") return matchingProducts;
-
-    return [...matchingProducts].sort((a, b) => {
+    return matchingProducts.sort((a, b) => {
+      if (sortOrder === "recommended") {
+        const publishedA = a.kind === "monitor" ? 0 : Date.parse(a.catalogPublishedAt ?? "") || 0;
+        const publishedB = b.kind === "monitor" ? 0 : Date.parse(b.catalogPublishedAt ?? "") || 0;
+        return publishedB - publishedA;
+      }
       if (sortOrder === "price-asc") {
         return getPriceValue(a.price) - getPriceValue(b.price);
       }
