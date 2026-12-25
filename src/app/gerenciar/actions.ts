@@ -1,15 +1,31 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { after } from "next/server";
+import { retryCatalogPhotoCleanup } from "@/lib/catalog-photo-cleanup";
+import {localLogin} from "@/lib/gestao-local-auth";
+import { editLocalCatalog, moveLocalCatalogProduct } from "@/lib/gestao-catalog-local";
+import {registerListing} from "@/lib/gestao-import";
 import { cookies } from "next/headers";
+import { actorFor } from "@/lib/gestao";
+import {backend,enabled,load,localMode,ownerId} from "@/lib/gestao-store";
 import { redirect } from "next/navigation";
 import { getProductSlug, products, type Product } from "@/data/products";
+import { catalogPhotoCount, catalogPhotoDataLength, catalogPhotoSize } from "@/lib/catalog-photo-limits";
+import { prepareCatalogPhoto } from "@/lib/catalog-photo-storage";
 import { adminCookie, archivedSlugs, catalogConfigured, catalogRequest, isCatalogAdmin, publicCatalogTag, readCatalog, supabaseRequest } from "@/lib/catalog-server";
 
 export async function loginCatalog(_previous: string, form: FormData) {
-  if (!catalogConfigured()) return "O acesso ao painel ainda não foi configurado.";
   const email = form.get("email");
   const password = form.get("password");
+  if(localMode()){
+    if(typeof email!=="string"||typeof password!=="string")return "Informe e-mail e senha.";
+    const token=email==="admin@castro.local"&&password===process.env.CASTRO_LOCAL_KEY?password:await localLogin(email,password);
+    if(!token)return "Confira o e-mail e a senha do ambiente de teste.";
+    (await cookies()).set(adminCookie,token,{httpOnly:true,sameSite:"strict",path:"/"});
+    redirect("/gerenciar");
+  }
+  if (!catalogConfigured()) return "O acesso ao painel ainda não foi configurado.";
   if (typeof email !== "string" || typeof password !== "string" || email.length > 254 || password.length > 128) {
     return "Informe o e-mail e a senha.";
   }
@@ -21,9 +37,17 @@ export async function loginCatalog(_previous: string, form: FormData) {
     });
     if (response.status === 429) return "Muitas tentativas. Aguarde antes de tentar novamente.";
     if (!response.ok) return "E-mail ou senha inválidos.";
-    const session = await response.json() as { access_token?: string; expires_in?: number; user?: { id: string } };
-    if (!session.access_token || !session.expires_in || session.user?.id !== process.env.CATALOG_ADMIN_USER_ID) {
+    const session = await response.json() as { access_token?: string; expires_in?: number; user?: { id: string; factors?:{id:string;status:string;factor_type:string}[] } };
+    if (!session.access_token || !session.expires_in || !session.user?.id || (session.user.id!==ownerId()&&(!enabled()||!actorFor((await load()).rows,session.user.id,ownerId())))) {
       return "E-mail ou senha inválidos.";
+    }
+    const factor=session.user.factors?.find(f=>f.status==="verified"&&f.factor_type==="totp");
+    if(factor){
+      const code=form.get("otp");
+      if(typeof code!=="string"||!/^\d{6}$/.test(code))return "Informe o código do aplicativo autenticador.";
+      const verified=await verifyFactor(session.access_token,factor.id,code);
+      if(!verified)return "Código do autenticador inválido.";
+      session.access_token=verified;
     }
     (await cookies()).set(adminCookie, session.access_token, {
       httpOnly: true,
@@ -36,6 +60,14 @@ export async function loginCatalog(_previous: string, form: FormData) {
     return "Não foi possível entrar agora. Tente novamente.";
   }
   redirect("/gerenciar");
+}
+
+async function verifyFactor(token:string,factor:string,code:string):Promise<string|null>{
+  const post=(step:string,data:object)=>supabaseRequest("/auth/v1/factors/"+factor+"/"+step,process.env.SUPABASE_PUBLISHABLE_KEY!,{method:"POST",headers:{Authorization:"Bearer "+token},body:JSON.stringify(data)})
+  const challenge=await post("challenge",{})
+  if(!challenge.ok)return null
+  const result=await post("verify",{challenge_id:(await challenge.json()).id,code})
+  return result.ok?(await result.json()).access_token:null
 }
 
 export async function logoutCatalog() {
@@ -57,7 +89,7 @@ function validPrice(value: unknown): value is string {
     Number(value.replace(/\D/g, "")) > 0;
 }
 
-type ProductDraft = Omit<Product, "catalogSlug" | "catalogPublishedAt" | "image" | "imageAlt" | "imageDimensions" | "gallery" | "homepageHighlight"> &
+type ProductDraft = Omit<Product, "catalogSlug" | "catalogPublishedAt" | "catalogPosition" | "image" | "imageAlt" | "imageDimensions" | "imageLegacyVersion" | "gallery" | "homepageHighlight"> &
   Partial<Pick<Product, "gallery">> & { homepageHighlight?: { until: string } };
 
 export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string) {
@@ -93,12 +125,12 @@ export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string)
     return "Confira as informações adicionais do produto.";
   }
 
-  if ((draft.gallery !== undefined || editSlug === undefined) && (!Array.isArray(draft.gallery) || !draft.gallery.length || draft.gallery.length > 6 ||
+  if ((draft.gallery !== undefined || editSlug === undefined) && (!Array.isArray(draft.gallery) || !draft.gallery.length || draft.gallery.length > catalogPhotoCount ||
     !draft.gallery.every((photo) => photo && typeof photo.src === "string" &&
+      photo.src.length <= catalogPhotoDataLength &&
       /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo.src) &&
-      [photo.width, photo.height].every((size) => Number.isInteger(size) && size > 0 && size <= 1000)) ||
-    draft.gallery.reduce((total, photo) => total + photo.src.length, 0) > 450_000)) {
-    return "As fotos excederam o limite. Tente usar menos imagens.";
+      [photo.width, photo.height].every((size) => Number.isInteger(size) && size > 0 && size <= catalogPhotoSize)))) {
+    return "Confira o formato e o tamanho das fotos. A galeria aceita até seis imagens.";
   }
 
   if (editSlug !== undefined && !validSlug(editSlug)) return "Produto inválido.";
@@ -119,8 +151,19 @@ export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string)
     return "Não foi possível consultar o catálogo. Tente novamente.";
   }
 
-  const cover = draft.gallery?.[0];
-  const gallery = draft.gallery?.map(({ src, width, height }) => ({ src, width, height })) ?? current?.gallery;
+  let gallery = current?.gallery;
+  if (draft.gallery) {
+    try {
+      const client = localMode() ? undefined : backend();
+      gallery = [];
+      for (const { src, width, height } of draft.gallery) {
+        gallery.push(await prepareCatalogPhoto({ src, width, height }, slug, client));
+      }
+    } catch {
+      return "Não foi possível processar ou armazenar as fotos. Confira os arquivos e tente novamente.";
+    }
+  }
+  const cover = draft.gallery ? gallery?.[0] : undefined;
   const image = cover?.src ?? current?.image;
   const imageDimensions = cover ? { width: cover.width, height: cover.height } : current?.imageDimensions;
   if (!image || !imageDimensions || !gallery?.length) return "Selecione pelo menos uma foto.";
@@ -146,11 +189,18 @@ export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string)
     homepageHighlight: highlight && { until: highlight.until, selectedAt: new Date().toISOString() },
     gallery,
     image,
+    imageLegacyVersion: cover ? undefined : current?.imageLegacyVersion,
     imageAlt: `${draft.brand} ${draft.name}`,
     imageDimensions,
   };
 
   try {
+    if (localMode()) {
+      await editLocalCatalog(slug, current ? "edit" : "create", product);
+      const warning=current ? null : await registerListing(product,slug);
+      revalidatePath("/", "layout");
+      return warning;
+    }
     const response = current?.catalogSlug
       ? await catalogRequest(`?slug=eq.${slug}&hidden=eq.false`, {
           method: "PATCH",
@@ -166,13 +216,26 @@ export async function saveCatalogProduct(draft: ProductDraft, editSlug?: string)
   } catch {
     return "Não foi possível salvar o produto. Tente novamente.";
   }
+  const warning=current ? null : await registerListing(product,slug);
   updateTag(publicCatalogTag);
   revalidatePath("/", "layout");
-  return null;
+  return warning;
 }
 
 function validSlug(slug: unknown): slug is string {
   return typeof slug === "string" && /^[a-z0-9-]{1,130}$/.test(slug);
+}
+
+export async function moveCatalogProduct(slug: string, position: number) {
+  if (!localMode() || !await isCatalogAdmin()) return "Controle disponível apenas para o lojista no ambiente local.";
+  if (!validSlug(slug) || !Number.isSafeInteger(position) || position < 1) return "Informe uma posição válida.";
+  try {
+    await moveLocalCatalogProduct(slug, position);
+  } catch {
+    return "Não foi possível mudar a posição. Confira a lista atual e tente novamente.";
+  }
+  revalidatePath("/", "layout");
+  return null;
 }
 
 export async function changeCatalogVisibility(slug: string, restore: boolean, permanently = false) {
@@ -180,6 +243,15 @@ export async function changeCatalogVisibility(slug: string, restore: boolean, pe
   if (!validSlug(slug)) return "Produto inválido.";
   const archived = archivedSlugs.has(slug);
   const original = archived || products.some((product) => getProductSlug(product) === slug);
+  if (localMode()) {
+    try {
+      await editLocalCatalog(slug, restore ? "restore" : permanently || !original ? "delete" : "hide");
+      revalidatePath("/", "layout");
+      return null;
+    } catch {
+      return "Não foi possível alterar o catálogo local. Atualize a página.";
+    }
+  }
   if (restore && !original) return "Produto original não encontrado.";
   if (permanently && (!original || restore)) return "Produto inválido para remoção definitiva.";
 
@@ -194,6 +266,7 @@ export async function changeCatalogVisibility(slug: string, restore: boolean, pe
         body: JSON.stringify({ slug, hidden: permanently, product }),
       });
       if (!result.ok) return "Não foi possível atualizar o catálogo.";
+      if (permanently) after(retryCatalogPhotoCleanup);
       updateTag(publicCatalogTag);
       revalidatePath("/", "layout");
       return null;
@@ -220,6 +293,7 @@ export async function changeCatalogVisibility(slug: string, restore: boolean, pe
     if (permanently && (await response.json() as unknown[]).length === 0) {
       return "O produto precisa estar oculto para ser removido de vez.";
     }
+    if (!restore && (permanently || !original)) after(retryCatalogPhotoCleanup);
   } catch {
     return "Não foi possível atualizar o catálogo. Tente novamente.";
   }

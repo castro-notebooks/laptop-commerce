@@ -129,6 +129,7 @@ export function ProductGallery({ brand, name, tag, images }: ProductGalleryProps
           <button className="gallery-close" type="button" aria-label="Fechar foto ampliada" onClick={() => dialogRef.current?.close()}>×</button>
           <Image
             className="gallery-expanded-image"
+            unoptimized
             src={activeImage.src}
             alt={`Foto ${activeIndex + 1} de ${brand} ${name}`}
             width={activeImage.width}
@@ -162,7 +163,7 @@ export function ProductGallery({ brand, name, tag, images }: ProductGalleryProps
             >
               <Image
                 className="product-detail-thumbnail-image"
-                src={image.src}
+                src={image.thumbnailSrc ?? image.src}
                 alt=""
                 width={image.width}
                 height={image.height}

@@ -1,8 +1,11 @@
 import "server-only";
+import {localSession} from "./gestao-local-auth";
+import {readLocalCatalog} from "./gestao-catalog-local";
 
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { enabled, localMode, localOwner, stockAvailability } from "./gestao-store";
 import { getProductSlug, localCatalog, products, type Product } from "@/data/products";
 
 export const adminCookie = "castro-catalog-session";
@@ -26,20 +29,28 @@ export function catalogRequest(query = "", options?: RequestInit) {
   return supabaseRequest(`/rest/v1/catalog_overrides${query}`, process.env.SUPABASE_SERVER_KEY ?? "", options);
 }
 
-export async function isCatalogAdmin() {
+export async function authenticatedId() {
   const token = (await cookies()).get(adminCookie)?.value;
-  if (!token || !catalogConfigured()) return false;
+  if (localMode() && token === process.env.CASTRO_LOCAL_KEY) return localOwner;
+  if (localMode() && token) return localSession(token);
+  if (!token || !catalogConfigured()) return null;
 
   try {
     const response = await supabaseRequest("/auth/v1/user", process.env.SUPABASE_PUBLISHABLE_KEY ?? "", {
       headers: { Authorization: `Bearer ${token}` },
     });
-    if (!response.ok) return false;
-    const user = await response.json() as { id?: string };
-    return user.id === process.env.CATALOG_ADMIN_USER_ID;
+    if (!response.ok) return null;
+    const user = await response.json() as { id?: string; factors?: {status:string}[] };
+    if(user.factors?.some(f=>f.status==="verified") && JSON.parse(Buffer.from(token.split(".")[1],"base64url").toString()).aal!=="aal2")return null;
+    return user.id ?? null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export async function isCatalogAdmin() {
+  if (localMode()) return await authenticatedId() === localOwner;
+  return !!process.env.CATALOG_ADMIN_USER_ID && await authenticatedId() === process.env.CATALOG_ADMIN_USER_ID;
 }
 
 // These two listings were still public when the new inventory started.
@@ -49,6 +60,7 @@ export const archivedSlugs = new Set([
 ]);
 
 export const readCatalog = cache(async () => {
+  if (localMode()) return readLocalCatalog();
   if (!catalogConfigured()) return localCatalog;
   const catalog = new Map(products.map((product) => [getProductSlug(product), product]));
   const hiddenProducts: Product[] = [];
@@ -90,6 +102,17 @@ export const readCatalog = cache(async () => {
 
 export const publicCatalogTag = "public-catalog";
 
+export async function availableProducts(feed=false) {
+  const {products}=await readCatalog();
+  if(!enabled())return products;
+  const stock=await stockAvailability();
+  return products.flatMap(product=>{
+    if(stock[getProductSlug(product)]!==false)return [product];
+    if(!feed||!product.metaListing)return [];
+    return [{...product,metaListing:{...product.metaListing,availability:"out of stock" as const}}];
+  });
+}
+
 const getCachedPublicCatalog = unstable_cache(
   async () => {
     const { products } = await readCatalog();
@@ -100,5 +123,5 @@ const getCachedPublicCatalog = unstable_cache(
 );
 
 export const readPublicCatalog = cache(async () =>
-  catalogConfigured() ? getCachedPublicCatalog() : { products: localCatalog.products },
+  enabled() ? {products:await availableProducts()} : catalogConfigured() ? getCachedPublicCatalog() : { products: localCatalog.products },
 );

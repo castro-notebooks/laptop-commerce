@@ -1,4 +1,4 @@
-import publishedCatalog from "./published-catalog.json";
+import publishedCatalog from "./published-catalog.json" with { type: "json" };
 import { newNotebooks } from "./notebooks";
 
 export type ProductCategory = "gamer" | "estudo" | "trabalho";
@@ -17,6 +17,8 @@ export type ProductGalleryImage = {
   src: string;
   width: number;
   height: number;
+  thumbnailSrc?: string;
+  legacyVersion?: string;
 };
 
 export type MetaListing = {
@@ -30,6 +32,7 @@ export type Product = {
   catalogSlug?: string;
   staticSlug?: string;
   catalogPublishedAt?: string;
+  catalogPosition?: number;
   brand: string;
   name: string;
   description: string;
@@ -40,6 +43,7 @@ export type Product = {
   tag: string;
   specs: string[];
   image: string;
+  imageLegacyVersion?: string;
   imageDimensions: { width: number; height: number };
   imageAlt: string;
   gallery: ProductGalleryImage[];

@@ -738,6 +738,8 @@ h1, h2, h3, p { margin-top: 0; }
 .admin-list button { min-height: 34px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: inherit; cursor: pointer; }
 .admin-list button:hover:not(:disabled), .admin-cancel-edit:hover:not(:disabled) { background: var(--brand-green-soft); }
 .admin-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 5px; }
+.admin-position { align-items: center; }
+.admin-position input { width: 4rem; }
 .admin-feedback:not(:empty) { margin-bottom: 12px; padding: 8px; background: var(--brand-green-soft); }
 .admin-error { color: var(--danger); }
 @media (prefers-reduced-motion: no-preference) {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ProductCategory } from "@/data/products";
+import { compareCatalogOrder } from "@/lib/catalog-order";
 import { matchesCatalogSearch, normalizeSearch, replaceCatalogQuery } from "@/lib/catalog-search";
 import { useCatalog } from "@/lib/catalog-context";
 import { ProductCard } from "@/components/catalog/product-card";
@@ -115,11 +116,7 @@ export function CatalogSection({
     });
 
     return matchingProducts.sort((a, b) => {
-      if (sortOrder === "recommended") {
-        const publishedA = a.kind === "monitor" ? 0 : Date.parse(a.catalogPublishedAt ?? "") || 0;
-        const publishedB = b.kind === "monitor" ? 0 : Date.parse(b.catalogPublishedAt ?? "") || 0;
-        return publishedB - publishedA;
-      }
+      if (sortOrder === "recommended") return compareCatalogOrder(a, b);
       if (sortOrder === "price-asc") {
         return getPriceValue(a.price) - getPriceValue(b.price);
       }

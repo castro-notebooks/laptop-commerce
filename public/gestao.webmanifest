@@ -1,0 +1,6 @@
+{
+ "name":"Castro Gestão","short_name":"Castro Gestão","lang":"pt-BR",
+ "start_url":"/gerenciar","scope":"/gerenciar","display":"standalone",
+ "theme_color":"#102e25","background_color":"#102e25",
+ "icons":[{"src":"/gestao-192.png","sizes":"192x192","type":"image/png"},{"src":"/gestao-512.png","sizes":"512x512","type":"image/png"}]
+}

@@ -29,6 +29,7 @@ export function CatalogLogin() {
           </button>
         </div>
       </div>
+      <label>Código de duas etapas (se ativado)<input name="otp" autoComplete="one-time-code" inputMode="numeric" maxLength={6} /></label>
       {error && <p className="admin-error" role="alert">{error}</p>}
       <button className="button button-dark" type="submit" disabled={pending}>{pending ? "Entrando…" : "Entrar"}</button>
     </form>
